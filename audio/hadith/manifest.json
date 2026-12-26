@@ -37,6 +37,50 @@
      "sec": 6.5
     }
    }
+  },
+  {
+   "key": "gemini-charon",
+   "name": "Charon (Gemini)",
+   "model": "gemini-3.8-flash-tts",
+   "files": {
+    "N1": {
+     "hash": "0bea2e64",
+     "sec": 55.3,
+     "checked": true
+    },
+    "N7": {
+     "hash": "7f7fc85e",
+     "sec": 20.2,
+     "checked": true
+    },
+    "S12": {
+     "hash": "82a2a982",
+     "sec": 5.8,
+     "checked": true
+    }
+   }
+  },
+  {
+   "key": "gemini-kore",
+   "name": "Kore (Gemini)",
+   "model": "gemini-3.8-flash-tts",
+   "files": {
+    "N1": {
+     "hash": "0bea2e64",
+     "sec": 55.8,
+     "checked": true
+    },
+    "N7": {
+     "hash": "7f7fc85e",
+     "sec": 21.5,
+     "checked": true
+    },
+    "S12": {
+     "hash": "82a2a982",
+     "sec": 6.1,
+     "checked": true
+    }
+   }
   }
  ]
 }
