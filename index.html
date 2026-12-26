@@ -89,6 +89,17 @@ html[lang="ta"] .np-label{text-transform:none;letter-spacing:0;font-size:13px}
 .ctl svg{width:28px;height:28px;fill:currentColor}
 .ctl.play{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .ctl.play svg{width:34px;height:34px}
+.controls.five{grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;gap:8px}
+.ctl text{font:600 8px var(--mono);text-anchor:middle}
+.seek{display:flex;flex-direction:column}
+.seek-hit{position:relative;height:36px;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;margin:0 9px}
+.seek-hit input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.seek-hit::before,.seek-hit i{content:"";position:absolute;left:0;top:15px;height:6px;border-radius:3px}
+.seek-hit::before{width:100%;background:var(--line)}
+.seek-hit i{width:var(--p,0%);background:var(--accent)}
+.seek-hit b{position:absolute;left:var(--p,0%);top:9px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--accent)}
+.seek-hit input:focus-visible~b{outline:2px solid var(--accent);outline-offset:2px}
+.seek-time{display:flex;justify-content:space-between;font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ctl:disabled{opacity:.45;cursor:not-allowed}
 .status{min-height:1.3em;font-size:13.5px;color:var(--muted);margin:0}
 .status.bad{color:var(--warn)}
@@ -208,9 +219,15 @@ ol.list li.cur .idx{color:var(--accent);font-weight:600}
     <p class="grade" id="hGrade"></p>
     <p class="gnote" id="hNote"></p>
     <div class="np-meta"><span class="chip" id="hTopic"></span><span class="chip" id="hPos"></span><span class="chip" id="hRep"></span></div>
-    <div class="controls">
+    <div class="seek" id="hSeekBox" hidden>
+      <div class="seek-hit" id="hSeekHit"><input type="range" id="hSeek" min="0" max="1" step="0.1" value="0"><i></i><b></b></div>
+      <div class="seek-time" aria-hidden="true"><span id="hNow">0:00</span><span id="hTotal">0:00</span></div>
+    </div>
+    <div class="controls" id="hControls">
       <button class="ctl" id="hPrev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="ctl" id="hBack" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="12" y="16">5</text></svg></button>
       <button class="ctl play" id="hPlay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" id="hPlayIcon"><path d="M7 4v16l13-8z"/></svg></button>
+      <button class="ctl" id="hFwd" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" transform="matrix(-1 0 0 1 24 0)"/><text x="12" y="16">5</text></svg></button>
       <button class="ctl" id="hNext" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
     </div>
     <p class="status" id="hStatus" role="status"></p>
@@ -294,7 +311,7 @@ const I18N={
     voice:"Voice", speed:"Speed", gap:"Pause between plays", gapNone:"No pause", sec:n=>`${n} ${n===1?"second":"seconds"}`,
     chunk:"Pause at punctuation", strip:"Read without tashkeel",
     noVoice:"No Arabic voice on this phone. iPhone: Settings → Accessibility → Spoken Content → Voices → Arabic. Android: Settings → Text-to-speech → Google → Install voice data → Arabic. Then reload this page.",
-    deviceVoice:"On device", aiVoice:"AI voice",
+    deviceVoice:"On device", back5:"Back 5 seconds", fwd5:"Forward 5 seconds", seek:"Position in the recording", seekPos:(a,b)=>`${a} of ${b}`, aiVoice:"AI voice",
     aiNote:"This voice is AI-generated, not a person. It can misread a word. Ask someone who knows the text to check a recording before you memorise from it.",
     recMissing:"No recording for this hadith yet. Using this phone's voice.", recFail:"Couldn't load the recording. Using this phone's voice.",
     noSpeech:"This browser can't read text aloud. Try Safari on iPhone or Chrome on Android.",
@@ -332,7 +349,7 @@ const I18N={
     voice:"குரல்", speed:"வேகம்", gap:"ஒவ்வொரு முறைக்கும் இடையே இடைவெளி", gapNone:"இடைவெளி இல்லை", sec:n=>`${n} வினாடி`,
     chunk:"நிறுத்தக் குறிகளில் சற்று நிறுத்து", strip:"தஷ்கீல் இல்லாமல் வாசி",
     noVoice:"இந்த போனில் அரபு குரல் இல்லை. iPhone: Settings → Accessibility → Spoken Content → Voices → Arabic. Android: Settings → Text-to-speech → Google → Install voice data → Arabic. பிறகு இந்தப் பக்கத்தை மீண்டும் ஏற்றுங்கள்.",
-    deviceVoice:"போனில் உள்ள குரல்", aiVoice:"AI குரல்",
+    deviceVoice:"போனில் உள்ள குரல்", back5:"5 வினாடி பின்னால்", fwd5:"5 வினாடி முன்னால்", seek:"பதிவில் உள்ள இடம்", seekPos:(a,b)=>`${a} / ${b}`, aiVoice:"AI குரல்",
     aiNote:"இது AI உருவாக்கிய குரல், மனிதக் குரல் அல்ல. இது சொற்களைத் தவறாக வாசிக்கலாம். மனனம் செய்வதற்கு முன், உரையை நன்கு அறிந்த ஒருவரிடம் பதிவைச் சரிபார்க்கவும்.",
     recMissing:"இந்த ஹதீஸுக்கு இன்னும் பதிவு இல்லை. போனின் குரல் பயன்படுத்தப்படுகிறது.", recFail:"பதிவை ஏற்ற முடியவில்லை. போனின் குரல் பயன்படுத்தப்படுகிறது.",
     noSpeech:"இந்த உலாவியால் உரையை வாசிக்க முடியாது. iPhone-ல் Safari அல்லது Android-ல் Chrome பயன்படுத்துங்கள்.",
@@ -498,6 +515,7 @@ if(typeof document!=="undefined"){
     if(!("mediaSession" in navigator))return;
     const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f);}catch(e){}};
     h("play",doPlay);h("pause",()=>audio.pause());h("nexttrack",()=>go(idx+1,true));h("previoustrack",()=>go(idx-1,true));
+    h("seekto",null);
   }
   bindSession();
 
@@ -707,6 +725,53 @@ if(typeof document!=="undefined")(function(){
     if(primed||!aiMode()||recFile(list[idx]))return;
     primed=true;rec.src=silentUrl(0.05);recUrl="";const p=rec.play();if(p&&p.catch)p.catch(()=>{});
   }
+  // ---- seeking, only while a recording is what plays ----
+  const SKIP=5,secs={};        // secs: real lengths, known once a file has loaded
+  let pend=null,drag=null,failedUrl=""; // pend: where the next play of a file starts, as a share of its length
+  const seekUrl=()=>{const u=recFile(list[idx]);return u&&u!==failedUrl?u:"";};
+  const inGap=()=>!!(recActive&&recDone&&recDone.gap);
+  const onFile=u=>recUrl===u&&((recActive&&!inGap())||held===u);
+  const lengthOf=u=>secs[u]||recSet.files[list[idx].id].sec||0;
+  function posOf(u){
+    if(pend&&pend.url===u)return pend.at*lengthOf(u);
+    if(onFile(u))return Math.min(rec.currentTime||0,lengthOf(u));
+    return inGap()?lengthOf(u):0;
+  }
+  function seekTo(t){
+    const u=seekUrl();if(!u)return;
+    const len=lengthOf(u);t=Math.max(0,Math.min(t,len));
+    if(onFile(u)&&rec.readyState>=1){pend=null;rec.currentTime=Math.min(t,Math.max(0,len-0.05));}
+    else{
+      pend={url:u,at:len?t/len:0};
+      if(inGap()&&playing){haltRec();playCurrent();} // in the pause between plays: play this one again from there
+    }
+    paintSeek();sessionPos();
+  }
+  const skip=d=>{const u=seekUrl();if(u)seekTo(posOf(u)+d);};
+  const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+  function paintSeek(){
+    const u=seekUrl(),t=T();
+    for(const id of ["hSeekBox","hBack","hFwd"])$(id).hidden=!u;
+    $("hControls").classList.toggle("five",!!u);
+    if(!u)return;
+    const len=lengthOf(u),now=drag===null?posOf(u):drag*len,el=$("hSeek");
+    $("hSeekHit").style.setProperty("--p",`${len?Math.min(100,now/len*100):0}%`);
+    $("hNow").textContent=clock(now);$("hTotal").textContent=clock(len);
+    el.max=len.toFixed(1);el.value=now;
+    el.setAttribute("aria-label",t.seek);el.setAttribute("aria-valuetext",t.seekPos(clock(now),clock(len)));
+    $("hBack").setAttribute("aria-label",t.back5);$("hFwd").setAttribute("aria-label",t.fwd5);
+  }
+  function sessionPos(){
+    const u=seekUrl();if(!owns||!u||!secs[u])return;
+    try{navigator.mediaSession.setPositionState({duration:secs[u],position:Math.min(posOf(u),secs[u]),playbackRate:recRate});}catch(e){}
+  }
+  rec.addEventListener("loadedmetadata",()=>{
+    if(!recUrl)return; // silence
+    if(rec.duration>0&&isFinite(rec.duration))secs[recUrl]=rec.duration;
+    if(pend&&pend.url===recUrl){const at=pend.at;pend=null;rec.currentTime=Math.min(at*rec.duration,Math.max(0,rec.duration-0.05));}
+    paintSeek();sessionPos();
+  });
+  rec.addEventListener("timeupdate",()=>{if(drag===null&&recUrl)paintSeek();});
   function haltRec(){recActive=false;recDone=null;clearTimeout(recWatch);if(!rec.paused)rec.pause();}
   function claimSession(h){
     if(!("mediaSession" in navigator))return;
@@ -714,11 +779,14 @@ if(typeof document!=="undefined")(function(){
     owns=true;
     on("play",()=>{if(!playing)start();});on("pause",()=>stop());
     on("nexttrack",()=>pickIndex(idx+1));on("previoustrack",()=>pickIndex(idx-1));
+    // No 5-second actions here: on iPhone they would take the place of next and previous.
+    on("seekto",e=>{if(e&&e.seekTime>=0)seekTo(e.seekTime);});
     try{ms.metadata=new MediaMetadata({title:h.ref,artist:T().aiVoice,album:`Ayah Loop · ${idx+1}/${list.length}`,
       artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});ms.playbackState="playing";}catch(e){}
   }
   function playRec(h,url,g,done){
-    const fail=()=>{if(g!==gen||!recActive)return;haltRec();held="";note="recFail";paintStatus();speak(h,g,done);};
+    const fail=()=>{if(g!==gen||!recActive)return;haltRec();held="";pend=null;failedUrl=url;note="recFail";paintStatus();paintSeek();speak(h,g,done);};
+    failedUrl="";
     const resume=held===url&&recUrl===url;held="";
     if(!resume){rec.src=url;recUrl=url;}
     rec.playbackRate=rec.defaultPlaybackRate=recRate;
@@ -726,14 +794,14 @@ if(typeof document!=="undefined")(function(){
     clearTimeout(recWatch);recWatch=setTimeout(fail,15000);
     note=null;paintStatus();claimSession(h);
     const p=rec.play();
-    if(p&&p.then)p.then(()=>{if(g===gen){clearTimeout(recWatch);lockScreen(false);}},e=>{
+    if(p&&p.then)p.then(()=>{if(g===gen){clearTimeout(recWatch);lockScreen(false);sessionPos();}},e=>{
       if(g!==gen||!recActive||(e&&e.name==="AbortError"))return;
       if(e&&e.name==="NotAllowedError"){stop();note="blocked";paintStatus();return;}
       fail();});
   }
   function recGap(g,then){
     recUrl="";rec.src=silentUrl(S.gap);rec.defaultPlaybackRate=rec.playbackRate=1;
-    recActive=true;recDone={g,done:then,fail:then,gap:true};
+    recActive=true;recDone={g,done:then,fail:then,gap:true};paintSeek();sessionPos();
     const p=rec.play();if(p&&p.catch)p.catch(e=>{if(g===gen&&recActive&&!(e&&e.name==="AbortError")){haltRec();timer=setTimeout(then,S.gap*1000);}});
   }
   rec.addEventListener("ended",()=>{const d=recDone;if(!recActive||!d||d.g!==gen)return;recActive=false;recDone=null;clearTimeout(recWatch);d.done();});
@@ -744,7 +812,7 @@ if(typeof document!=="undefined")(function(){
     recLoaded=false;
     const slow=new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),8000));
     recReady=Promise.race([fetch(REC_DIR+"manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null),slow])
-      .then(m=>{const v=m&&(m.voices||[]).find(v=>v.key===AI_VOICE);if(v&&v.files)recSet=v;},()=>{}).then(()=>{recLoaded=true;});
+      .then(m=>{const v=m&&(m.voices||[]).find(v=>v.key===AI_VOICE);if(v&&v.files)recSet=v;},()=>{}).then(()=>{recLoaded=true;paintSeek();});
   }
 
   const reps=()=>{let n=parseInt($("hRepeats").value,10);if(!(n>=1))n=1;if(n>50)n=50;return n;};
@@ -846,6 +914,7 @@ if(typeof document!=="undefined")(function(){
     $("hPlay").setAttribute("aria-label",playing?t.pause:t.play);
     $("hPrev").setAttribute("aria-label",t.hPrev);$("hNext").setAttribute("aria-label",t.hNext);
     $("hPlay").disabled=$("hPrev").disabled=$("hNext").disabled=!list.length||!canPlay();
+    paintSeek();
   }
   function paintSettings(){
     const t=T();
@@ -911,7 +980,7 @@ if(typeof document!=="undefined")(function(){
   }
   function go(i){
     if(!list.length)return;
-    gen++;clearTimeout(timer);if(synth)synth.cancel();haltRec();held="";
+    gen++;clearTimeout(timer);if(synth)synth.cancel();haltRec();held="";pend=null;drag=null;
     idx=((i%list.length)+list.length)%list.length;rep=1;paintCurrent();
     const li=document.querySelector(`#hList li[data-i="${idx}"]`);if(li)li.scrollIntoView({block:"nearest"});
     // A recording starts at once: a locked phone may not run the timer.
@@ -927,13 +996,28 @@ if(typeof document!=="undefined")(function(){
   function stop(){
     // A paused recording picks up where it stopped. The phone's voice starts the hadith again.
     held=recActive&&recDone&&!recDone.gap?recUrl:"";
-    playing=false;gen++;clearTimeout(timer);if(synth)synth.cancel();haltRec();lockScreen(false);markSeg(null);note=null;paintStatus();paintButtons();
+    playing=false;gen++;clearTimeout(timer);if(synth)synth.cancel();haltRec();lockScreen(false);markSeg(null);note=null;paintStatus();paintButtons();sessionPos();
     if(owns)try{navigator.mediaSession.playbackState="paused";}catch(e){}
   }
 
   $("hPlay").addEventListener("click",()=>{playing?stop():start();});
   $("hNext").addEventListener("click",()=>go(idx+1));
   $("hPrev").addEventListener("click",()=>go(idx-1));
+  $("hBack").addEventListener("click",()=>skip(-SKIP));
+  $("hFwd").addEventListener("click",()=>skip(SKIP));
+  // The bar takes the touch itself, since a slider on iPhone ignores a tap on its track.
+  // The slider under it serves the keyboard and screen readers.
+  {
+    const hit=$("hSeekHit"),at=e=>{const b=hit.getBoundingClientRect();return b.width?Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)):0;};
+    hit.addEventListener("pointerdown",e=>{if(e.button||!seekUrl())return;drag=at(e);try{hit.setPointerCapture(e.pointerId);}catch(x){}paintSeek();});
+    hit.addEventListener("pointermove",e=>{if(drag!==null){drag=at(e);paintSeek();}});
+    hit.addEventListener("pointerup",e=>{if(drag===null)return;const f=at(e),u=seekUrl();drag=null;if(u)seekTo(f*lengthOf(u));});
+    hit.addEventListener("pointercancel",()=>{drag=null;paintSeek();});
+    $("hSeek").addEventListener("input",e=>seekTo(+e.target.value));
+    $("hSeek").addEventListener("keydown",e=>{
+      const d={ArrowLeft:-SKIP,ArrowDown:-SKIP,ArrowRight:SKIP,ArrowUp:SKIP}[e.key];if(d){e.preventDefault();skip(d);}
+    });
+  }
   const pickIndex=i=>{if(!canPlay())return;playing=true;if(window.AyahTab)window.AyahTab.pause();prime();go(i);};
   const pick=li=>{if(!li)return;pickIndex(+li.dataset.i);};
   $("hList").addEventListener("click",e=>pick(e.target.closest("li[data-i]")));
@@ -943,11 +1027,11 @@ if(typeof document!=="undefined")(function(){
     const on=playing;
     if(on||held)stop();
     S.mode=e.target.value==="device"?"device":"ai";store.set("hl.mode",S.mode);
-    held="";note=null;paintSettings();paintButtons();paintStatus();
+    held="";pend=null;note=null;paintSettings();paintButtons();paintStatus();
     if(on)start();
   });
   $("hRate").addEventListener("input",e=>{
-    if(aiMode()){recRate=+e.target.value;store.set("hl.recRate",recRate);if(recUrl)rec.playbackRate=recRate;}
+    if(aiMode()){recRate=+e.target.value;store.set("hl.recRate",recRate);if(recUrl)rec.playbackRate=recRate;sessionPos();}
     else{S.rate=+e.target.value;store.set("hl.rate",S.rate);}
     paintSettings();
   });
@@ -960,7 +1044,7 @@ if(typeof document!=="undefined")(function(){
   $("hRepUp").addEventListener("click",()=>setReps(Math.min(50,reps()+1)));
 
   window.HadithTab={
-    stop,ownsSession:()=>owns,releaseSession(){owns=false;},
+    stop,ownsSession:()=>owns,releaseSession(){if(owns)try{navigator.mediaSession.setPositionState();}catch(e){}owns=false;},
     setLang(l){lang=l;const id=list[idx]&&list[idx].id;paintSettings();loadVoices();buildList(id);paintStatus();}
   };
   paintSettings();buildList(curId);
