@@ -32,9 +32,19 @@ Two tabs:
 #### Making recordings
 
 1. Add a repository secret named `OPENAI_API_KEY` or `GEMINI_API_KEY` (Settings → Secrets and variables → Actions). Never put a key in a file here: this repository and the app are public.
-2. Open Actions → Record hadith → Run workflow. Start with `samples` (3 hadith). For `all`, name one voice.
+2. Open Actions → Record hadith → Run workflow. Start with `samples` (3 hadith) and the default provider, Gemini. For `all`, name one voice.
 3. The workflow commits the MP3s and `manifest.json`, and skips files that already exist. To redo one, delete its MP3 and run it again.
 
-Each run spends API credit. It starts only by hand, and only people with write access can start it. The script is `scripts/record-hadith.mjs`; it checks each file's length and loudness, not its wording.
+Each run spends API credit. It starts only by hand, and only people with write access can start it. The script is `scripts/record-hadith.mjs`.
+
+#### Checking the words
+
+- Long hadith are recorded in short pieces, because voices add words in long text.
+- A Gemini model listens to each piece and writes what it hears. The script compares that with the hadith, ignoring tashkeel and spelling variants.
+- A piece with an added, dropped or changed word is recorded again, up to 3 takes. A hadith that still fails is not published, and the run summary lists it.
+- A one-letter difference in a longer word is published and listed for a person to check.
+- This is a filter, not proof. It cannot hear vowel mistakes reliably, and it can miss others.
+- It needs `GEMINI_API_KEY`, whichever voice you use. The first OpenAI samples were made before this check, and the app marks them as not checked.
+- HTTP 402 from Gemini means the prepay balance in Google AI Studio is empty. It is separate from Google Cloud billing.
 
 OpenAI's speech models used here shut down on January 6, 2027. Files already made keep working.

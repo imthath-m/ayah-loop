@@ -297,7 +297,7 @@ const I18N={
     chunk:"Pause at punctuation", strip:"Read without tashkeel",
     onDevice:"on device", online:"online",
     noVoice:"No Arabic voice on this phone. iPhone: Settings → Accessibility → Spoken Content → Voices → Arabic. Android: Settings → Text-to-speech → Google → Install voice data → Arabic. Then reload this page.",
-    deviceVoices:"This phone's voices", aiVoices:"AI-generated recordings", aiVoice:"AI voice", aiCount:(n,N)=>n<N?` · ${n} of ${N}`:"",
+    deviceVoices:"This phone's voices", aiVoices:"AI-generated recordings", aiVoice:"AI voice", aiUnchecked:"words not checked", aiCount:(n,N)=>n<N?` · ${n} of ${N}`:"",
     aiNote:"This voice is AI-generated, not a person. It can misread a word. Ask someone who knows the text to check a recording before you memorise from it. The two punctuation and tashkeel options below apply only to this phone's voices.",
     recMissing:"No recording for this hadith yet. Using this phone's voice.", recFail:"Couldn't load the recording. Using this phone's voice.",
     noSpeech:"This browser can't read text aloud. Try Safari on iPhone or Chrome on Android.",
@@ -336,7 +336,7 @@ const I18N={
     chunk:"நிறுத்தக் குறிகளில் சற்று நிறுத்து", strip:"தஷ்கீல் இல்லாமல் வாசி",
     onDevice:"போனில்", online:"ஆன்லைன்",
     noVoice:"இந்த போனில் அரபு குரல் இல்லை. iPhone: Settings → Accessibility → Spoken Content → Voices → Arabic. Android: Settings → Text-to-speech → Google → Install voice data → Arabic. பிறகு இந்தப் பக்கத்தை மீண்டும் ஏற்றுங்கள்.",
-    deviceVoices:"இந்த போனின் குரல்கள்", aiVoices:"AI உருவாக்கிய பதிவுகள்", aiVoice:"AI குரல்", aiCount:(n,N)=>n<N?` · ${n} / ${N}`:"",
+    deviceVoices:"இந்த போனின் குரல்கள்", aiVoices:"AI உருவாக்கிய பதிவுகள்", aiVoice:"AI குரல்", aiUnchecked:"சொற்கள் சரிபார்க்கப்படவில்லை", aiCount:(n,N)=>n<N?` · ${n} / ${N}`:"",
     aiNote:"இது AI உருவாக்கிய குரல், மனிதக் குரல் அல்ல. இது சொற்களைத் தவறாக வாசிக்கலாம். மனனம் செய்வதற்கு முன், உரையை நன்கு அறிந்த ஒருவரிடம் பதிவைச் சரிபார்க்கவும். கீழே உள்ள நிறுத்தக் குறி, தஷ்கீல் விருப்பங்கள் இந்த போனின் குரல்களுக்கு மட்டுமே பொருந்தும்.",
     recMissing:"இந்த ஹதீஸுக்கு இன்னும் பதிவு இல்லை. போனின் குரல் பயன்படுத்தப்படுகிறது.", recFail:"பதிவை ஏற்ற முடியவில்லை. போனின் குரல் பயன்படுத்தப்படுகிறது.",
     noSpeech:"இந்த உலாவியால் உரையை வாசிக்க முடியாது. iPhone-ல் Safari அல்லது Android-ல் Chrome பயன்படுத்துங்கள்.",
@@ -786,7 +786,7 @@ if(typeof document!=="undefined")(function(){
     dev.append(...sel.querySelectorAll("option"));
     for(const v of recVoices){const o=document.createElement("option");o.value="rec:"+v.key;
       const n=HADITH.filter(h=>v.files[h.id]&&v.files[h.id].hash===textHash(h)).length;
-      o.textContent=`${t.aiVoice}: ${v.name}${t.aiCount(n,HADITH.length)}`;ai.appendChild(o);}
+      o.textContent=`${t.aiVoice}: ${v.name}${t.aiCount(n,HADITH.length)}${Object.values(v.files).every(f=>f.checked)?"":" · "+t.aiUnchecked}`;ai.appendChild(o);}
     if(dev.children.length)sel.appendChild(dev);
     sel.appendChild(ai);
     if(recVoice())sel.value="rec:"+recKey;else if(!dev.children.length)sel.selectedIndex=-1;
