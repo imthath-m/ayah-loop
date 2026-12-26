@@ -163,7 +163,8 @@ html.read .viewbar{position:sticky;top:0;z-index:5;margin:-4px -16px 0;padding:8
 .rtopics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
 .rtopics::-webkit-scrollbar{display:none}
 .rtopics button{flex:none}
-.rlist{list-style:none;margin:0;padding:0;overflow-anchor:none}
+html.read body{overflow-anchor:none}
+.rlist{list-style:none;margin:0;padding:0}
 .rlist>li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px 12px;margin:0 0 16px;scroll-margin-top:calc(var(--viewbar,100px) + 12px)}
 .rlist>li.grp{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
 .rlist>li.empty{padding:18px 12px}
@@ -171,7 +172,8 @@ html.read .viewbar{position:sticky;top:0;z-index:5;margin:-4px -16px 0;padding:8
 .rhead b{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--ink)}
 .rhead .gtag{margin-left:auto;font-family:inherit}
 .rv{font-family:"Amiri Quran",var(--arabic);font-size:27px;line-height:2.4;direction:rtl;text-align:right;margin:0;overflow-wrap:break-word;scroll-margin-top:calc(var(--viewbar,100px) + 4px)}
-.rv+.rv{border-top:1px solid var(--line)}
+.rhead+.rv{padding-top:6px}
+.rv+.rv{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
 .rv .keep{white-space:nowrap}
 .rv .aend{color:var(--accent);white-space:nowrap}
 .rar{font-family:var(--arabic);font-size:24px;line-height:2;direction:rtl;text-align:right;margin:0 0 4px;overflow-wrap:anywhere}
@@ -1303,6 +1305,18 @@ if(typeof document!=="undefined")(function(){
     if(!document.fonts||!document.fonts.load)return Promise.resolve();
     return Promise.race([document.fonts.load(f,"\u0628\u06DD").catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
   }
+  // Other fonts can still arrive after the list is drawn, and turning the phone changes every height.
+  // So remember where the first item on screen stood on the page, and scroll by as much as it moved.
+  let mark=null; // {e, y: place on the page, h: height of the list}
+  function hold(){
+    if(!drawn||!reading()){mark=null;return;}
+    const h=$("rList").offsetHeight,line=barBottom(),at=e=>e.getBoundingClientRect().top+window.scrollY;
+    if(mark&&mark.e.isConnected&&mark.h!==h){const d=at(mark.e)-mark.y;mark=null;if(d)window.scrollBy(0,d);}
+    const e=units().find(e=>e.getBoundingClientRect().bottom>line+16);
+    mark=e?{e,y:at(e),h}:null;
+  }
+  if(window.ResizeObserver)new ResizeObserver(hold).observe($("rList"));
+
   // The filters are the tab's own buttons, repeated in the bar that stays on screen.
   function paintBar(){
     const c=$("rTopics"),x=c.scrollLeft;c.textContent="";
@@ -1311,7 +1325,10 @@ if(typeof document!=="undefined")(function(){
       n.addEventListener("click",()=>{if(n.getAttribute("aria-pressed")==="true")return;clearTimeout(timer);b.click();draw("cur");});
       c.append(n);
     }
-    c.scrollLeft=x;c.setAttribute("aria-label",T().topics.all);
+    c.scrollLeft=x;
+    const on=c.querySelector('[aria-pressed="true"]');
+    if(on&&(on.offsetLeft<x||on.offsetLeft+on.offsetWidth>x+c.clientWidth))c.scrollLeft=on.offsetLeft-16;
+    c.setAttribute("aria-label",T().topics.all);
     $("rFoot").innerHTML=T()[tab().foot];
     html.style.setProperty("--viewbar",$("viewBar").offsetHeight+"px");
   }
@@ -1328,6 +1345,7 @@ if(typeof document!=="undefined")(function(){
     $("rList").replaceChildren(...t.items());drawn=t;$("rLoad").hidden=true;$("rFoot").hidden=false;
     if(a){let b=unit(i);if(b&&a.matches("li"))b=b.closest("li");const d=b?b.getBoundingClientRect().top-was:0;if(d)window.scrollBy(0,d);}
     else place(t.cur());
+    mark=null;hold();
   }
   function place(i){
     let e=unit(i);if(!e)return;
@@ -1344,7 +1362,7 @@ if(typeof document!=="undefined")(function(){
     const e=units().find(e=>e.getBoundingClientRect().bottom>line+24);
     if(e)drawn.set(+e.dataset.i);
   }
-  window.addEventListener("scroll",()=>{if(!reading())return;clearTimeout(timer);timer=setTimeout(sync,200);},{passive:true});
+  window.addEventListener("scroll",()=>{if(!reading())return;hold();clearTimeout(timer);timer=setTimeout(sync,200);},{passive:true});
 
   function paintView(){
     const r=reading();
