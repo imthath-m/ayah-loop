@@ -7,6 +7,17 @@ Two tabs:
 - **Quran**: verses recited by a chosen reciter.
 - **Hadith**: the first 18 of Imam an-Nawawi's 40 hadith (with narrator and source) and 54 hadith from the HGWC 1st-year muthoon (Aqeedah lessons 1–12, Fiqh 1–13, Quran 1–13, Seerah 1–12), read aloud by an AI voice or by the phone's own Arabic voice. Filter by topic, and set speed, repeats and pause.
 
+## Listen and Read
+
+A switch under the tabs picks how to revise. It applies to both tabs and is remembered on the phone.
+
+- **Listen** is the player described below.
+- **Read** is for places where you can't listen. It shows the tab's whole list as one scrolling page of Arabic text, and never plays sound or loads audio.
+- Each verse or hadith is its own block. Verses that follow each other in the list, like `74:1-5`, share one block with a green edge, one verse to a line. The verse number after each verse is added by the page and isn't part of the Tanzil text.
+- The switch and the subject filter stay at the top while you scroll.
+- Both modes share the place. Read opens at the verse or hadith you were on, and Listen continues from the one on screen.
+- Verses are edited, and voices, speed and repeats set, in Listen.
+
 ## Quran tab
 
 - Enter verses as `2:255`, ranges as `18:1-5`, or global ayah numbers like `231`.

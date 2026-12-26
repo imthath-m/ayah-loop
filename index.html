@@ -149,6 +149,39 @@ ol.list li.grp.more{border-top:0;padding-top:11px}
 .tips h2{font-size:15px;font-weight:600;margin:0}
 .tips p{font-size:13.5px;color:var(--muted);margin:0}
 .tips a{color:var(--accent);text-underline-offset:3px}
+
+/* Listen / Read switch. Listen shows the panes, Read shows one scrolling list of the same items. */
+.viewbar{margin-top:-12px;display:flex;flex-direction:column;gap:8px}
+.view{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;padding:3px}
+.view button{font:inherit;font-size:14.5px;font-weight:600;border:0;background:none;color:var(--muted);height:38px;padding:0 10px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.view svg{width:18px;height:18px;fill:currentColor;flex:none}
+.view button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+html:not(.read) .ro{display:none!important}
+html.read .pane{display:none}
+html.read .wrap{gap:14px}
+html.read .viewbar{position:sticky;top:0;z-index:5;margin:-4px -16px 0;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.rtopics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.rtopics::-webkit-scrollbar{display:none}
+.rtopics button{flex:none}
+.rlist{list-style:none;margin:0;padding:0;overflow-anchor:none}
+.rlist>li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px 12px;margin:0 0 16px;scroll-margin-top:calc(var(--viewbar,100px) + 12px)}
+.rlist>li.grp{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.rlist>li.empty{padding:18px 12px}
+.rhead{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;font-size:13.5px;color:var(--muted)}
+.rhead b{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--ink)}
+.rhead .gtag{margin-left:auto;font-family:inherit}
+.rv{font-family:"Amiri Quran",var(--arabic);font-size:27px;line-height:2.4;direction:rtl;text-align:right;margin:0;overflow-wrap:break-word;scroll-margin-top:calc(var(--viewbar,100px) + 4px)}
+.rv+.rv{border-top:1px solid var(--line)}
+.rv .keep{white-space:nowrap}
+.rv .aend{color:var(--accent);white-space:nowrap}
+.rar{font-family:var(--arabic);font-size:24px;line-height:2;direction:rtl;text-align:right;margin:0 0 4px;overflow-wrap:anywhere}
+.rlist .narr{margin-top:4px}
+.rlist .grade,.rlist .gnote{margin-bottom:0}
+.rfail{margin:8px 0 0;font-size:13.5px;color:var(--warn)}
+.rfail button{font:inherit;font-weight:600;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);padding:6px 12px;margin-left:8px;cursor:pointer}
+.rload{text-align:center;color:var(--muted);margin:24px 0;min-height:60vh;animation:appear 0s .3s both}
+@keyframes appear{from{visibility:hidden}}
+.rfoot a{color:var(--accent);text-underline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -164,6 +197,20 @@ ol.list li.grp.more{border-top:0;padding-top:11px}
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabQ" aria-controls="paneQ" aria-selected="true" data-i18n="tabQuran"></button>
     <button type="button" role="tab" id="tabH" aria-controls="paneH" aria-selected="false" data-i18n="tabHadith"></button>
+  </div>
+
+  <div class="viewbar" id="viewBar">
+    <div class="view" id="view" role="group">
+      <button type="button" id="viewListen" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h4v-8H5v-1a7 7 0 0 1 14 0v1h-4v8h4a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg><span data-i18n="listen"></span></button>
+      <button type="button" id="viewRead" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6.3C9.3 5 6.7 4.5 3 4.5v13.5c3.700 0 6.300.6 8 1.900zM13 6.3c1.700-1.300 4.300-1.800 8-1.800v13.500c-3.700 0-6.300.6-8 1.900z"/></svg><span data-i18n="read"></span></button>
+    </div>
+    <div class="seg-ctl rtopics ro" id="rTopics" role="group"></div>
+  </div>
+
+  <div class="ro" id="readPane">
+    <p class="rload" id="rLoad" role="status" data-i18n="rLoading" hidden></p>
+    <ol class="rlist" id="rList"></ol>
+    <p class="hint rfoot" id="rFoot"></p>
   </div>
 
   <div class="pane" id="paneQ" role="tabpanel" aria-labelledby="tabQ">
@@ -332,6 +379,7 @@ const I18N={
     aiNote:"This voice is AI-generated, not a person. It can misread a word. Ask someone who knows the text to check a recording before you memorise from it.",
     recMissing:"No recording for this hadith yet. Using this phone's voice.", recFail:"Couldn't load the recording. Using this phone's voice.",
     noSpeech:"This browser can't read text aloud. Try Safari on iPhone or Chrome on Android.",
+    viewLabel:"Listen or read", listen:"Listen", read:"Read", rLoading:"Loading…", textErr:"Couldn't load the text.", retry:"Try again", rEmpty:"No verses yet. Tap Listen to add some.",
     notInBook:"ref not in book",
     grades:{sahih:"Sahih",hasan:"Hasan",mixed:"Scholars differ",mursal:"Mursal"},openSrc:site=>`Open this hadith on ${site} in a new tab`,verdicts:{},
     hTipsTitle:"Listening tips",
@@ -372,6 +420,7 @@ const I18N={
     aiNote:"இது AI உருவாக்கிய குரல், மனிதக் குரல் அல்ல. இது சொற்களைத் தவறாக வாசிக்கலாம். மனனம் செய்வதற்கு முன், உரையை நன்கு அறிந்த ஒருவரிடம் பதிவைச் சரிபார்க்கவும்.",
     recMissing:"இந்த ஹதீஸுக்கு இன்னும் பதிவு இல்லை. போனின் குரல் பயன்படுத்தப்படுகிறது.", recFail:"பதிவை ஏற்ற முடியவில்லை. போனின் குரல் பயன்படுத்தப்படுகிறது.",
     noSpeech:"இந்த உலாவியால் உரையை வாசிக்க முடியாது. iPhone-ல் Safari அல்லது Android-ல் Chrome பயன்படுத்துங்கள்.",
+    viewLabel:"கேட்க அல்லது வாசிக்க", listen:"கேட்க", read:"வாசிக்க", rLoading:"ஏற்றுகிறது…", textErr:"உரையை ஏற்ற முடியவில்லை.", retry:"மீண்டும் முயற்சி", rEmpty:"வசனங்கள் இல்லை. சேர்க்க, கேட்க என்பதைத் தட்டுங்கள்.",
     notInBook:"புத்தகத்தில் ஆதாரம் இல்லை",
     grades:{sahih:"ஸஹீஹ்",hasan:"ஹஸன்",mixed:"கருத்து வேறுபாடு",mursal:"முர்ஸல்"},
     openSrc:site=>`இந்த ஹதீஸை ${site} தளத்தில் புதிய தாவலில் திறக்கவும்`,
@@ -456,11 +505,15 @@ function groupsOf(list){
 const pad=(n,w)=>String(n).padStart(w,"0");
 const urlFor=(rec,g)=>{const [s,a]=fromGlobal(g);return `https://everyayah.com/data/${rec}/${pad(s,3)}${pad(a,3)}.mp3`;};
 
+// Read mode is a class on <html>. While it is on, nothing may start a sound or load audio.
+const reading=()=>document.documentElement.classList.contains("read");
+
 if(typeof document!=="undefined"){
   const $=id=>document.getElementById(id);
   const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
   let lang=store.get("al.lang")==="ta"?"ta":"en";
   const T=()=>I18N[lang];
+  document.documentElement.classList.toggle("read",store.get("al.view")==="read"); // before the first verse loads its audio
 
   const sel=$("reciter");
   for(const [v,l] of RECITERS){const o=document.createElement("option");o.value=v;o.textContent=l;sel.appendChild(o);}
@@ -513,6 +566,7 @@ if(typeof document!=="undefined"){
   }
   // Show the current verse. Until its text arrives, or if it can't load, only the reference shows.
   function paintText(){
+    if(reading())return;
     const el=$("npText"),g=ayahs[idx]||0;
     if(textFor===g&&(!g||!el.hidden))return;
     textFor=g;el.hidden=true;el.textContent="";
@@ -540,7 +594,7 @@ if(typeof document!=="undefined"){
   }
 
   function updateSession(){
-    if(!("mediaSession" in navigator)||!ayahs.length)return;
+    if(!("mediaSession" in navigator)||!ayahs.length||reading())return;
     if(window.HadithTab&&window.HadithTab.ownsSession())return;
     const [s,a]=fromGlobal(ayahs[idx]);const rl=RECITERS.find(r=>r[0]===sel.value);const G=group(idx);
     try{navigator.mediaSession.metadata=new MediaMetadata({title:`${s}:${a} ${NAMES[s-1]}`,artist:rl?rl[1]:"",album:G.n>1?`Ayah Loop · ${G.key} · ${idx-G.a+1}/${G.n}`:`Ayah Loop · ${idx+1}/${ayahs.length}`,
@@ -550,6 +604,7 @@ if(typeof document!=="undefined"){
 
   function loadCurrent(){
     if(!ayahs.length)return;
+    if(reading()){store.set("al.idx",String(idx));return;}
     const url=urlFor(sel.value,ayahs[idx]);
     if(loadedKey!==url){audio.src=url;loadedKey=url;}
     loadNext();
@@ -557,20 +612,21 @@ if(typeof document!=="undefined"){
   }
   // Fetch the following verse early. When the same verse plays again, fetch the one after it.
   function loadNext(){
-    if(!ayahs.length)return;
+    if(!ayahs.length||reading())return;
     let {i}=upNext();if(i===idx)i=(idx+1)%ayahs.length;
     const nx=urlFor(sel.value,ayahs[i]);
     if(prefetch.src!==nx){prefetch.src=nx;try{prefetch.load();}catch(e){}}
     loadText(fromGlobal(ayahs[i])[0]).catch(()=>{});
   }
   function doPlay(){
+    if(reading())return;
     loadCurrent();
     const p=audio.play();
     if(p&&p.catch)p.catch(err=>{if(err&&err.name==="NotAllowedError")setStatus("blocked","");paintPlayer();});
   }
   // r: the repeat to continue with. Without it, moving inside a group keeps the repeat, and leaving it starts at 1.
   function go(i,autoplay,r){
-    if(!ayahs.length)return;
+    if(!ayahs.length||reading())return;
     i=((i%ayahs.length)+ayahs.length)%ayahs.length;
     const same=i!==idx&&groups[i]===groups[idx];
     idx=i;rep=r||(same?rep:1);
@@ -579,7 +635,7 @@ if(typeof document!=="undefined"){
   }
   // Scroll the list only, never the page, so the verse text stays where it is.
   function showInList(li){
-    const L=$("list"),l=L.getBoundingClientRect(),c=li.getBoundingClientRect();
+    const L=li.parentElement,l=L.getBoundingClientRect(),c=li.getBoundingClientRect();
     if(c.top<l.top)L.scrollTop-=l.top-c.top;else if(c.bottom>l.bottom)L.scrollTop+=c.bottom-l.bottom;
   }
   const next=()=>go(idx+1,playing()||audio.ended);
@@ -591,12 +647,13 @@ if(typeof document!=="undefined"){
     if(i===idx&&r>1){rep=r;$("npText").scrollTop=0;audio.currentTime=0;doPlay();paintPlayer();}
     else go(i,true,r);
   });
-  audio.addEventListener("play",()=>{if(window.HadithTab)window.HadithTab.releaseSession();bindSession();setStatus(null);paintPlayer();});
+  audio.addEventListener("play",()=>{if(reading()){audio.pause();return;}if(window.HadithTab)window.HadithTab.releaseSession();bindSession();setStatus(null);paintPlayer();});
   audio.addEventListener("pause",paintPlayer);
   audio.addEventListener("timeupdate",()=>{const d=audio.duration;$("bar").style.width=d?`${Math.min(100,audio.currentTime/d*100)}%`:"0";});
   let errTimer=null;
   audio.addEventListener("error",()=>{
     if(!audio.src)return;
+    if(reading()){loadedKey="";return;} // loaded again on the way back to Listen
     if(!navigator.onLine){setStatus("offline","bad");return;}
     setStatus("loadErr","bad");clearTimeout(errTimer);errTimer=setTimeout(()=>{
       if(!ayahs.length)return;
@@ -679,11 +736,48 @@ if(typeof document!=="undefined"){
     document.querySelectorAll("[data-i18n-html]").forEach(el=>{el.innerHTML=t[el.dataset.i18nHtml];});
     $("repDown").setAttribute("aria-label",t.fewer);$("repUp").setAttribute("aria-label",t.more);$("repeats").setAttribute("aria-label",t.times);
     $("langEn").setAttribute("aria-pressed",String(lang==="en"));$("langTa").setAttribute("aria-pressed",String(lang==="ta"));
+    $("view").setAttribute("aria-label",t.viewLabel);
     store.set("al.lang",lang);
     rebuild();paintStatus();
     if(window.HadithTab)window.HadithTab.setLang(lang);
   }
-  window.AyahTab={pause:()=>audio.pause()};
+  // ---- what Read mode needs from this tab ----
+  const got=new Map(); // surah: its verses, or null if they couldn't load
+  const verseEl=(g,i)=>{
+    const [s,a]=fromGlobal(g),p=document.createElement("p"),e=document.createElement("span");
+    p.className="rv";p.lang="ar";p.dir="rtl";p.dataset.i=i;fillText(p,got.get(s)[a-1]);
+    e.className="aend";e.textContent="\u00a0\u06DD"+String(a).replace(/\d/g,d=>String.fromCharCode(0x660+ +d));p.append(e);
+    return p;
+  };
+  const READ={
+    topics:"qTopics",foot:"tipText",font:'27px "Amiri Quran"',
+    cur:()=>idx,
+    set(i){if(i===idx||!ayahs[i])return;idx=i;rep=1;store.set("al.idx",String(i));},
+    // Every surah file the list needs. All of them load before the list is drawn, so late text can't push it around.
+    load:()=>Promise.all([...new Set(ayahs.map(g=>fromGlobal(g)[0]))].filter(s=>!got.get(s)).map(s=>
+      Promise.race([loadText(s),new Promise((_,no)=>setTimeout(no,12000))]).then(v=>got.set(s,v),()=>got.set(s,null)))),
+    // One block for each group of connected verses, with every verse on its own line.
+    items(){
+      const t=T(),out=[];
+      for(let i=0;i<ayahs.length;){
+        const G=group(i),s=fromGlobal(ayahs[i])[0],li=document.createElement("li"),h=document.createElement("div"),k=document.createElement("b");
+        h.className="rhead";k.textContent=G.key;h.append(k,NAMES[s-1]);li.append(h);li.dataset.from=G.a;
+        if(G.n>1){li.className="grp";const tg=document.createElement("span");tg.className="gtag";tg.textContent=t.count(G.n);h.append(tg);}
+        if(got.get(s))for(let j=G.a;j<=G.b;j++)li.append(verseEl(ayahs[j],j));
+        else{li.dataset.i=G.a;const f=document.createElement("p"),b=document.createElement("button");f.className="rfail";f.textContent=t.textErr;b.type="button";b.textContent=t.retry;f.append(b);li.append(f);}
+        out.push(li);i=G.b+1;
+      }
+      if(!out.length){const li=document.createElement("li");li.className="empty";li.textContent=qTopic!=="all"&&parse($("verses").value).ayahs.length?t.topicEmpty:t.rEmpty;out.push(li);}
+      return out;
+    },
+    enter(){
+      audio.pause();clearTimeout(errTimer);setStatus(null);
+      clearTimeout(deb);rebuild(); // verses typed a moment ago
+      if("mediaSession" in navigator)try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none";}catch(e){}
+    },
+    leave(){loadCurrent();paintPlayer();const li=document.querySelector(`#list li[data-i="${idx}"]`);if(li)showInList(li);}
+  };
+  window.AyahTab={pause:()=>audio.pause(),read:READ};
 
   function showTab(t){
     const h=t==="hadith";
@@ -907,6 +1001,7 @@ if(typeof document!=="undefined")(function(){
     const p=rec.play();if(p&&p.catch)p.catch(e=>{if(g===gen&&recActive&&!(e&&e.name==="AbortError")){haltRec();timer=setTimeout(then,S.gap*1000);}});
   }
   rec.addEventListener("ended",()=>{const d=recDone;if(!recActive||!d||d.g!==gen)return;recActive=false;recDone=null;clearTimeout(recWatch);d.done();});
+  rec.addEventListener("play",()=>{if(reading())rec.pause();});
   rec.addEventListener("error",()=>{const d=recDone;if(recActive&&d&&d.g===gen)d.fail();});
   // A phone call or unplugged earphones pauses the audio without a tap here.
   rec.addEventListener("pause",()=>{if(recActive&&playing&&rec.paused&&!rec.ended)stop();});
@@ -953,6 +1048,7 @@ if(typeof document!=="undefined")(function(){
   }
 
   // ---- rendering ----
+  const refLabel=h=>h.ref+(h.refInBook===false?` (${T().notInBook})`:"");
   function topicLabel(h){return `${T().topics[h.topic]} ${h.ch}`;}
   function paintTopics(){
     const c=$("hTopics");c.textContent="";c.setAttribute("aria-label",T().topics.all);
@@ -991,9 +1087,12 @@ if(typeof document!=="undefined")(function(){
   let gradeKey="";
   function paintGrade(h){
     const key=h?h.id+lang:"-";if(key===gradeKey)return;gradeKey=key;
-    const t=T(),g=$("hGrade");g.textContent="";g.className="grade"+(h?" "+h.grade:"");
     $("hNarr").textContent=h&&h.narr||"";
     $("hNote").textContent=h&&h.note?h.note[lang]:"";
+    fillGrade($("hGrade"),h);
+  }
+  function fillGrade(g,h){
+    const t=T();g.textContent="";g.className="grade"+(h?" "+h.grade:"");
     if(!h)return;
     const b=document.createElement("b"),a=document.createElement("a"),site=new URL(h.src).hostname;
     b.textContent=t.grades[h.grade]+(site==="sunnah.com"?"":` (${site})`);
@@ -1005,7 +1104,7 @@ if(typeof document!=="undefined")(function(){
     const h=list[idx],t=T();paintGrade(h);
     const box=$("hText");box.textContent="";box.scrollTop=0;
     if(h){segments(h.ar).forEach((s,i)=>{const sp=document.createElement("span");sp.className="seg";sp.dataset.i=i;sp.textContent=s;box.appendChild(sp);});}
-    $("hRef").textContent=h?h.ref+(h.refInBook===false?` (${t.notInBook})`:""):"–";
+    $("hRef").textContent=h?refLabel(h):"–";
     $("hTopic").textContent=h?topicLabel(h):"";$("hTopic").hidden=!h;
     $("hPos").textContent=h?t.hPos(idx+1,list.length):t.hCount(0);
     $("hRep").textContent=t.rep(Math.min(rep,reps()),reps());$("hRep").hidden=!h;
@@ -1097,7 +1196,7 @@ if(typeof document!=="undefined")(function(){
     if(playing){if(recFile(list[idx]))playCurrent();else setTimeout(playCurrent,60);}
   }
   function start(){
-    if(!canPlay()||!list.length)return;
+    if(!canPlay()||!list.length||reading())return;
     if(window.AyahTab)window.AyahTab.pause();
     if(aiMode()&&recLoaded&&!recSet)loadRecordings(); // was offline: try again
     prime();
@@ -1128,7 +1227,7 @@ if(typeof document!=="undefined")(function(){
       const d={ArrowLeft:-SKIP,ArrowDown:-SKIP,ArrowRight:SKIP,ArrowUp:SKIP}[e.key];if(d){e.preventDefault();skip(d);}
     });
   }
-  const pickIndex=i=>{if(!canPlay())return;playing=true;if(window.AyahTab)window.AyahTab.pause();prime();go(i);};
+  const pickIndex=i=>{if(!canPlay()||reading())return;playing=true;if(window.AyahTab)window.AyahTab.pause();prime();go(i);};
   const pick=li=>{if(!li)return;pickIndex(+li.dataset.i);};
   $("hList").addEventListener("click",e=>pick(e.target.closest("li[data-i]")));
   $("hList").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const li=e.target.closest("li[data-i]");if(li){e.preventDefault();pick(li);}}});
@@ -1153,7 +1252,30 @@ if(typeof document!=="undefined")(function(){
   $("hRepDown").addEventListener("click",()=>setReps(Math.max(1,reps()-1)));
   $("hRepUp").addEventListener("click",()=>setReps(Math.min(50,reps()+1)));
 
+  // ---- what Read mode needs from this tab ----
+  const READ={
+    topics:"hTopics",foot:"hTipCheck",font:'24px Amiri',
+    cur:()=>idx,
+    set(i){if(i!==idx&&list[i])go(i);},
+    load:()=>Promise.resolve(),
+    items:()=>list.map((h,i)=>{
+      const li=document.createElement("li"),add=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;e.textContent=txt||"";li.append(e);return e;};
+      li.dataset.i=li.dataset.from=i;
+      const hd=add("div","rhead"),b=document.createElement("b");b.textContent=refLabel(h);hd.append(b,topicLabel(h));
+      if(h.narr)add("p","narr",h.narr).lang="ar";
+      const ar=add("p","rar",h.ar);ar.lang="ar";ar.dir="rtl";
+      fillGrade(add("p","grade"),h);
+      if(h.note)add("p","gnote",h.note[lang]);
+      return li;
+    }),
+    enter(){if(playing)stop();},
+    leave(){const li=document.querySelector(`#hList li[data-i="${idx}"]`);if(!li)return;
+      const L=$("hList"),l=L.getBoundingClientRect(),c=li.getBoundingClientRect();
+      if(c.top<l.top)L.scrollTop-=l.top-c.top;else if(c.bottom>l.bottom)L.scrollTop+=c.bottom-l.bottom;}
+  };
+
   window.HadithTab={
+    read:READ,
     stop,ownsSession:()=>owns,releaseSession(){if(owns)try{navigator.mediaSession.setPositionState();}catch(e){}owns=false;},
     setLang(l){lang=l;const id=list[idx]&&list[idx].id;paintSettings();loadVoices();buildList(id);paintStatus();}
   };
@@ -1161,6 +1283,90 @@ if(typeof document!=="undefined")(function(){
   if(synth){loadVoices();synth.addEventListener?synth.addEventListener("voiceschanged",loadVoices):(synth.onvoiceschanged=loadVoices);setTimeout(loadVoices,800);}
   else{statusKey="noSpeech";paintStatus();paintButtons();}
   loadRecordings();
+})();
+</script>
+<script>
+/* Read mode: the current tab's items as one scrolling list, for when you can't listen.
+   Each tab supplies its items (READ in the scripts above). The place is shared: Read opens at the item you were on,
+   and scrolling moves the place, so Listen continues from what is on screen. */
+if(typeof document!=="undefined")(function(){
+  const $=id=>document.getElementById(id),html=document.documentElement;
+  const T=()=>I18N[html.lang==="ta"?"ta":"en"];
+  const tab=()=>$("tabH").getAttribute("aria-selected")==="true"?window.HadithTab.read:window.AyahTab.read;
+  let run=0,drawn=null,timer=null; // drawn: the tab whose items are in the list
+  const barBottom=()=>$("viewBar").getBoundingClientRect().bottom;
+  const units=()=>[...$("rList").querySelectorAll("[data-i]")]; // a verse or a hadith
+  const unit=i=>$("rList").querySelector(`[data-i="${i}"]`);
+
+  // Heights depend on the Arabic font, so wait for it, but not for long.
+  function fontReady(f){
+    if(!document.fonts||!document.fonts.load)return Promise.resolve();
+    return Promise.race([document.fonts.load(f,"\u0628\u06DD").catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
+  }
+  // The filters are the tab's own buttons, repeated in the bar that stays on screen.
+  function paintBar(){
+    const c=$("rTopics"),x=c.scrollLeft;c.textContent="";
+    for(const b of $(tab().topics).children){
+      const n=b.cloneNode(true);
+      n.addEventListener("click",()=>{if(n.getAttribute("aria-pressed")==="true")return;clearTimeout(timer);b.click();draw("cur");});
+      c.append(n);
+    }
+    c.scrollLeft=x;c.setAttribute("aria-label",T().topics.all);
+    $("rFoot").innerHTML=T()[tab().foot];
+    html.style.setProperty("--viewbar",$("viewBar").offsetHeight+"px");
+  }
+  // at: "cur" opens at the current item. "keep" leaves what is on screen where it is.
+  async function draw(at){
+    if(!reading())return;
+    const id=++run,t=tab();clearTimeout(timer);
+    paintBar();
+    if(at!=="keep"){$("rList").textContent="";drawn=null;$("rLoad").hidden=false;$("rFoot").hidden=true;}
+    await Promise.all([t.load(),fontReady(t.font)]);
+    if(id!==run||!reading())return;
+    const line=barBottom(),a=at==="keep"&&units().find(e=>e.getBoundingClientRect().bottom>line);
+    const was=a?a.getBoundingClientRect().top:0,i=a?a.dataset.i:"";
+    $("rList").replaceChildren(...t.items());drawn=t;$("rLoad").hidden=true;$("rFoot").hidden=false;
+    if(a){let b=unit(i);if(b&&a.matches("li"))b=b.closest("li");const d=b?b.getBoundingClientRect().top-was:0;if(d)window.scrollBy(0,d);}
+    else place(t.cur());
+  }
+  function place(i){
+    let e=unit(i);if(!e)return;
+    const li=e.closest("li");if(+li.dataset.from===i)e=li; // with its reference
+    if(li===$("rList").firstElementChild&&e===li&&li.getBoundingClientRect().top>=barBottom())return; // already in view, under the title
+    e.scrollIntoView({block:"start"});
+  }
+  // The place follows the scrolling once the current item has left the screen.
+  function sync(){
+    clearTimeout(timer);
+    if(!reading()||!drawn)return;
+    const line=barBottom(),c=unit(drawn.cur()),r=c&&c.getBoundingClientRect();
+    if(r&&r.bottom>line&&r.top<window.innerHeight)return;
+    const e=units().find(e=>e.getBoundingClientRect().bottom>line+24);
+    if(e)drawn.set(+e.dataset.i);
+  }
+  window.addEventListener("scroll",()=>{if(!reading())return;clearTimeout(timer);timer=setTimeout(sync,200);},{passive:true});
+
+  function paintView(){
+    const r=reading();
+    $("viewListen").setAttribute("aria-pressed",String(!r));$("viewRead").setAttribute("aria-pressed",String(r));
+    try{history.scrollRestoration=r?"manual":"auto";}catch(e){}
+  }
+  function setView(r){
+    if(r===reading())return;
+    if(!r)sync();
+    run++;drawn=null;html.classList.toggle("read",r);
+    try{localStorage.setItem("al.view",r?"read":"listen");}catch(e){}
+    paintView();
+    for(const t of [window.HadithTab.read,window.AyahTab.read])r?t.enter():t.leave();
+    if(r)draw("cur");else{$("rList").textContent="";window.scrollTo(0,0);}
+  }
+  $("viewListen").addEventListener("click",()=>setView(false));
+  $("viewRead").addEventListener("click",()=>setView(true));
+  for(const id of ["tabQ","tabH"])$(id).addEventListener("click",()=>{if(drawn!==tab()){sync();draw("cur");}});
+  for(const id of ["langEn","langTa"])$(id).addEventListener("click",()=>draw("keep"));
+  $("rList").addEventListener("click",e=>{const b=e.target.closest(".rfail button");if(b){b.disabled=true;b.textContent=T().rLoading;draw("keep");}});
+  window.addEventListener("online",()=>{if($("rList").querySelector(".rfail"))draw("keep");});
+  paintView();draw("cur");
 })();
 </script>
 </body>
