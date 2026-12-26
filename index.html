@@ -52,6 +52,7 @@ html[lang="ta"] body{font-family:"Noto Sans Tamil","IBM Plex Sans",system-ui,san
 .har{font-family:var(--arabic);font-size:24px;line-height:2;direction:rtl;text-align:right;margin:0;min-height:3em;max-height:42vh;overflow-y:auto;position:relative;overflow-wrap:anywhere}
 /* Verse text sits under the buttons, so a long verse never moves them. Long ones scroll inside the box. */
 .qar{font-family:"Amiri Quran",var(--arabic);font-size:27px;line-height:2.3;direction:rtl;text-align:right;margin:0;padding:4px 2px;max-height:46vh;overflow-y:auto;overscroll-behavior-y:auto;border-top:1px solid var(--line);overflow-wrap:break-word}
+.qar .keep{white-space:nowrap}
 .har .seg{border-radius:4px;transition:background .15s}
 .har .seg.now{background:var(--mark)}
 .seg-ctl{display:flex;flex-wrap:wrap;gap:6px}
@@ -502,6 +503,14 @@ if(typeof document!=="undefined"){
     }
     return texts.get(s);
   }
+  // Signs that stand as a word of their own (pause marks, sajdah, hizb) stay on the line of the word they belong to. The text itself is unchanged.
+  function fillText(el,txt){
+    el.textContent="";
+    for(const part of txt.split(/((?:\u06DE )?[^ ]+(?: [\u06D6-\u06DC\u06E9]+)*)/)){
+      if(part.trim().includes(" ")){const b=document.createElement("span");b.className="keep";b.textContent=part;el.append(b);}
+      else if(part)el.append(part);
+    }
+  }
   // Show the current verse. Until its text arrives, or if it can't load, only the reference shows.
   function paintText(){
     const el=$("npText"),g=ayahs[idx]||0;
@@ -509,7 +518,7 @@ if(typeof document!=="undefined"){
     textFor=g;el.hidden=true;el.textContent="";
     if(!g)return;
     const [s,a]=fromGlobal(g);
-    loadText(s).then(v=>{if(textFor!==g)return;el.textContent=v[a-1];el.hidden=false;el.scrollTop=0;}).catch(()=>{});
+    loadText(s).then(v=>{if(textFor!==g)return;fillText(el,v[a-1]);el.hidden=false;el.scrollTop=0;}).catch(()=>{});
   }
 
   function paintPlayer(){
