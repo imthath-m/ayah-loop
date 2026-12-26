@@ -1,1 +1,42 @@
-{"voices":[]}
+{
+ "voices": [
+  {
+   "key": "openai-marin",
+   "name": "Marin (OpenAI)",
+   "model": "gpt-4o-mini-tts",
+   "files": {
+    "N1": {
+     "hash": "0bea2e64",
+     "sec": 57.4
+    },
+    "N7": {
+     "hash": "7f7fc85e",
+     "sec": 19.9
+    },
+    "S12": {
+     "hash": "82a2a982",
+     "sec": 5.2
+    }
+   }
+  },
+  {
+   "key": "openai-cedar",
+   "name": "Cedar (OpenAI)",
+   "model": "gpt-4o-mini-tts",
+   "files": {
+    "N1": {
+     "hash": "0bea2e64",
+     "sec": 58.5
+    },
+    "N7": {
+     "hash": "7f7fc85e",
+     "sec": 20.6
+    },
+    "S12": {
+     "hash": "82a2a982",
+     "sec": 6.5
+    }
+   }
+  }
+ ]
+}
