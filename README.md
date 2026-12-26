@@ -29,7 +29,7 @@ Two tabs:
 
 ## Quran text
 
-- `quran/text/1.json` to `114.json` hold the [Tanzil Project](https://tanzil.net)'s Uthmani text, version 1.1, in the reading of Hafs, as published on Quran.com. It is an unaltered copy. Tanzil allows verbatim copies with credit and a link, and doesn't allow changes, so don't edit these files. Terms: `quran/text/LICENSE.txt`.
+- `quran/text/1.json` to `114.json` hold the [Tanzil Project](https://tanzil.net)'s Uthmani text, version 1.1, in the reading of Hafs. It is an unaltered copy, taken from the Quranic Universal Library (QUL). Tanzil allows verbatim copies with credit and a link, and doesn't allow changes, so don't edit these files. Terms: `quran/text/LICENSE.txt`.
 - Checked on 26 December 2026: 114 surahs and 6236 verses. The basmala is a verse only in 1:1. The words match a second copy of Tanzil 1.1 and the King Fahd Complex's Madinah mushaf text, version 3.0, in every verse. Only the way some signs are encoded differs.
 - Pause marks in 326 verses differ from the Complex's text. Tanwin is drawn in one shape, where the printed mushaf uses two.
 - The font is Amiri Quran (SIL Open Font License, `quran/font/OFL.txt`).
