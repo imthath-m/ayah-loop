@@ -13,6 +13,7 @@ Two tabs:
 - Filter by subject (Aqeedah, Fiqh, Quran, Seerah) from the HGWC 1st-year muthoon, or play all. An untouched saved list moves to the new default (`OLD_DEFAULTS`).
 - Choose a reciter and how many times each ayah plays.
 - Verses that follow each other in the list, like `74:1-5`, play in order and then repeat together. With 3 repeats you hear 1 to 5 three times. A single verse repeats on its own.
+- The player shows the Arabic text of the current verse, under the buttons. Long verses scroll inside the box. If the text can't load, the reference still shows and the audio keeps playing.
 - English and Tamil interface.
 - Audio streams per ayah from [everyayah.com](https://everyayah.com).
 
@@ -25,3 +26,10 @@ Two tabs:
 - The grading links to the hadith's page, in a new tab. The link is sunnah.com, unless another site is named in brackets.
 - Where the hadith text doesn't name its narrator, a line above the Arabic names the Companion. It isn't part of the text to memorise and isn't read aloud. Seerah 4 is mursal, so its line names a later narrator and has no رضي الله عنه.
 - For a new hadith in `index.html`, set `src` to the page's address, and `narr` to the narrator line if `ar` doesn't name one. Neither is part of the recording check, so changing them never remakes a recording.
+
+## Quran text
+
+- `quran/text/1.json` to `114.json` hold the [Tanzil Project](https://tanzil.net)'s Uthmani text, version 1.1, in the reading of Hafs, as published on Quran.com. It is an unaltered copy. Tanzil allows verbatim copies with credit and a link, and doesn't allow changes, so don't edit these files. Terms: `quran/text/LICENSE.txt`.
+- Checked on 26 December 2026: 114 surahs and 6236 verses. The basmala is a verse only in 1:1. The words match a second copy of Tanzil 1.1 and the King Fahd Complex's Madinah mushaf text, version 3.0, in every verse. Only the way some signs are encoded differs.
+- Pause marks in 326 verses differ from the Complex's text. Tanwin is drawn in one shape, where the printed mushaf uses two.
+- The font is Amiri Quran (SIL Open Font License, `quran/font/OFL.txt`).

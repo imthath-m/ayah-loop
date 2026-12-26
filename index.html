@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&display=swap">
 <style>
+@font-face{font-family:"Amiri Quran";src:url("quran/font/amiri-quran.woff2") format("woff2");font-display:swap}
 /* Layout: one narrow column; player with large car-friendly controls first, then the verse queue, then settings */
 :root{
   --bg:#f2f5f3; --surface:#ffffff; --ink:#15211d; --muted:#5a6a64; --line:#d5ddd9;
@@ -49,6 +50,8 @@ html[lang="ta"] body{font-family:"Noto Sans Tamil","IBM Plex Sans",system-ui,san
 .pane{display:flex;flex-direction:column;gap:22px}
 
 .har{font-family:var(--arabic);font-size:24px;line-height:2;direction:rtl;text-align:right;margin:0;min-height:3em;max-height:42vh;overflow-y:auto;position:relative;overflow-wrap:anywhere}
+/* Verse text sits under the buttons, so a long verse never moves them. Long ones scroll inside the box. */
+.qar{font-family:"Amiri Quran",var(--arabic);font-size:27px;line-height:2.3;direction:rtl;text-align:right;margin:0;padding:4px 2px;max-height:46vh;overflow-y:auto;overscroll-behavior-y:auto;border-top:1px solid var(--line);overflow-wrap:break-word}
 .har .seg{border-radius:4px;transition:background .15s}
 .har .seg.now{background:var(--mark)}
 .seg-ctl{display:flex;flex-wrap:wrap;gap:6px}
@@ -144,6 +147,7 @@ ol.list li.grp.more{border-top:0;padding-top:11px}
 .tips{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:8px}
 .tips h2{font-size:15px;font-weight:600;margin:0}
 .tips p{font-size:13.5px;color:var(--muted);margin:0}
+.tips a{color:var(--accent);text-underline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -174,6 +178,7 @@ ol.list li.grp.more{border-top:0;padding-top:11px}
       <button class="ctl play" id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"><path d="M7 4v16l13-8z"/></svg></button>
       <button class="ctl" id="next" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
     </div>
+    <p class="qar" id="npText" lang="ar" dir="rtl" aria-live="off" hidden></p>
     <p class="status" id="status" role="status"></p>
   </section>
 
@@ -213,6 +218,7 @@ ol.list li.grp.more{border-top:0;padding-top:11px}
     <p data-i18n="tipHome"></p>
     <p data-i18n="tipLoop"></p>
     <p data-i18n="tipData"></p>
+    <p data-i18n-html="tipText"></p>
   </section>
   </div>
 
@@ -308,6 +314,7 @@ const I18N={
     tipHome:"Add it to your home screen for one-tap access. On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open the browser menu and tap Add to Home screen.",
     tipLoop:"After the last verse the list starts again. Lock-screen, CarPlay and Android Auto controls work for pause and skip.",
     tipData:"Audio streams from everyayah.com, so it uses mobile data. Pick a 64 kbps reciter to save data. Your list and settings stay saved on this phone.",
+    tipText:'Verse text: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a>, Uthmani script, version 1.1, unchanged. Its pause marks can differ from a printed mushaf.',
     loadErr:"Couldn't load this verse. Skipping to the next.",
     blocked:"Tap Play to start the audio.",
     offline:"No connection. Playback will continue when the network returns.",
@@ -347,6 +354,7 @@ const I18N={
     tipHome:"ஒரே தட்டலில் திறக்க முகப்புத் திரையில் சேர்க்கவும். iPhone-ல் இந்தப் பக்கத்தை Safari-யில் திறந்து, Share-ஐத் தட்டி, Add to Home Screen-ஐத் தேர்ந்தெடுங்கள். Android-ல் உலாவியின் மெனுவைத் திறந்து Add to Home screen-ஐத் தட்டுங்கள்.",
     tipLoop:"கடைசி வசனத்துக்குப் பிறகு பட்டியல் மீண்டும் தொடங்கும். பூட்டுத் திரை, CarPlay, Android Auto கட்டுப்பாடுகளில் இடைநிறுத்தவும் தவிர்க்கவும் முடியும்.",
     tipData:"ஒலி everyayah.com-இலிருந்து ஸ்ட்ரீம் ஆவதால் மொபைல் டேட்டா தேவை. டேட்டாவைச் சேமிக்க 64 kbps ஓதுபவரைத் தேர்ந்தெடுங்கள். உங்கள் பட்டியலும் அமைப்புகளும் இந்த போனில் சேமிக்கப்படும்.",
+    tipText:'வசன உரை: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil Project</a>, உஸ்மானி எழுத்து, பதிப்பு 1.1, மாற்றப்படவில்லை. அதன் நிறுத்தக் குறிகள் அச்சிட்ட முஸ்ஹஃபிலிருந்து வேறுபடலாம்.',
     loadErr:"இந்த வசனத்தை ஏற்ற முடியவில்லை. அடுத்ததுக்குச் செல்கிறது.",
     blocked:"ஒலியைத் தொடங்க ஒலிக்கச் செய் என்பதைத் தட்டுங்கள்.",
     offline:"இணைப்பு இல்லை. நெட்வொர்க் திரும்பியதும் ஒலி தொடரும்.",
@@ -484,8 +492,29 @@ if(typeof document!=="undefined"){
   function setStatus(k,kind){statusKey=k;statusKind=kind||"";paintStatus();}
   function paintStatus(){const s=$("status");s.textContent=statusKey?T()[statusKey]:"";s.className="status"+(statusKind?" "+statusKind:"");}
 
+  // Arabic text of the verses, one file per surah in quran/text, loaded when needed.
+  const texts=new Map();let textFor=0;
+  function loadText(s){
+    if(!texts.has(s)){
+      const p=fetch(`quran/text/${s}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+        .then(d=>{if(d.surah!==s||d.ayahs.length!==COUNTS[s-1])throw new Error("text");return d.ayahs;});
+      texts.set(s,p);p.catch(()=>texts.delete(s)); // a failed file is tried again next time
+    }
+    return texts.get(s);
+  }
+  // Show the current verse. Until its text arrives, or if it can't load, only the reference shows.
+  function paintText(){
+    const el=$("npText"),g=ayahs[idx]||0;
+    if(textFor===g&&(!g||!el.hidden))return;
+    textFor=g;el.hidden=true;el.textContent="";
+    if(!g)return;
+    const [s,a]=fromGlobal(g);
+    loadText(s).then(v=>{if(textFor!==g)return;el.textContent=v[a-1];el.hidden=false;el.scrollTop=0;}).catch(()=>{});
+  }
+
   function paintPlayer(){
     const t=T(),n=ayahs.length;
+    paintText();
     if(!n){$("npKey").textContent="–";$("npName").textContent="";$("npPos").textContent=t.count(0);$("npRep").hidden=true;}
     else{const [s,a]=fromGlobal(ayahs[idx]);
       $("npKey").textContent=`${s}:${a}`;$("npName").textContent=NAMES[s-1];
@@ -523,6 +552,7 @@ if(typeof document!=="undefined"){
     let {i}=upNext();if(i===idx)i=(idx+1)%ayahs.length;
     const nx=urlFor(sel.value,ayahs[i]);
     if(prefetch.src!==nx){prefetch.src=nx;try{prefetch.load();}catch(e){}}
+    loadText(fromGlobal(ayahs[i])[0]).catch(()=>{});
   }
   function doPlay(){
     loadCurrent();
@@ -536,7 +566,12 @@ if(typeof document!=="undefined"){
     const same=i!==idx&&groups[i]===groups[idx];
     idx=i;rep=r||(same?rep:1);
     loadCurrent();if(autoplay){audio.currentTime=0;doPlay();}paintPlayer();
-    const cur=document.querySelector(`#list li[data-i="${idx}"]`);if(cur)cur.scrollIntoView({block:"nearest"});
+    const cur=document.querySelector(`#list li[data-i="${idx}"]`);if(cur)showInList(cur);
+  }
+  // Scroll the list only, never the page, so the verse text stays where it is.
+  function showInList(li){
+    const L=$("list"),l=L.getBoundingClientRect(),c=li.getBoundingClientRect();
+    if(c.top<l.top)L.scrollTop-=l.top-c.top;else if(c.bottom>l.bottom)L.scrollTop+=c.bottom-l.bottom;
   }
   const next=()=>go(idx+1,playing()||audio.ended);
   function prev(){if(audio.currentTime>3){audio.currentTime=0;if(group(idx).n===1)rep=1;paintPlayer();return;}go(idx-1,playing());}
@@ -544,7 +579,7 @@ if(typeof document!=="undefined"){
   audio.addEventListener("ended",()=>{
     if(!ayahs.length)return;
     const {i,r}=upNext();
-    if(i===idx&&r>1){rep=r;audio.currentTime=0;doPlay();paintPlayer();}
+    if(i===idx&&r>1){rep=r;$("npText").scrollTop=0;audio.currentTime=0;doPlay();paintPlayer();}
     else go(i,true,r);
   });
   audio.addEventListener("play",()=>{if(window.HadithTab)window.HadithTab.releaseSession();bindSession();setStatus(null);paintPlayer();});
@@ -559,7 +594,7 @@ if(typeof document!=="undefined"){
       const {i,r}=upNext();if(i===idx)go(idx+1,true);else go(i,true,r);
     },1200);
   });
-  window.addEventListener("online",()=>{if(statusKey==="offline"){setStatus(null);loadedKey="";doPlay();}});
+  window.addEventListener("online",()=>{paintText();if(statusKey==="offline"){setStatus(null);loadedKey="";doPlay();}});
 
   function bindSession(){
     if(!("mediaSession" in navigator))return;
