@@ -22,3 +22,6 @@ Two tabs:
 - **On device** uses the phone's own Arabic voice through the browser's Web Speech API (iPhone: Spoken Content → Voices → Arabic; Android: Google text-to-speech → Arabic). It can also pause at punctuation or read without tashkeel. It stops when the screen locks, so the page keeps the screen awake.
 - A hadith with no recording uses the on-device voice.
 - Each hadith shows its grading and who gave it. Where scholars differ, both views are listed. Notes mark where the book's wording or number differs from the source. Neither is read aloud.
+- The grading links to the hadith's page, in a new tab. The link is sunnah.com, unless another site is named in brackets.
+- Where the hadith text doesn't name its narrator, a line above the Arabic names the Companion. It isn't part of the text to memorise and isn't read aloud. Seerah 4 is mursal, so its line names a later narrator and has no رضي الله عنه.
+- For a new hadith in `index.html`, set `src` to the page's address, and `narr` to the narrator line if `ar` doesn't name one. Neither is part of the recording check, so changing them never remakes a recording.
