@@ -33,7 +33,7 @@ Two tabs:
 
 1. Add a repository secret named `OPENAI_API_KEY` or `GEMINI_API_KEY` (Settings → Secrets and variables → Actions). Never put a key in a file here: this repository and the app are public.
 2. Open Actions → Record hadith → Run workflow. Start with `samples` (3 hadith) and the default provider, Gemini. For `all`, name one voice.
-3. The workflow commits the MP3s and `manifest.json`, and skips files that already exist. To redo one, delete its MP3 and run it again.
+3. The workflow keeps a copy under Artifacts on its run page, then adds the MP3s to the newest `main`. It skips files that already exist. For another try, use Run workflow, not Re-run jobs: a re-run repeats the old version. To redo one, delete its MP3 and run it again.
 
 Each run spends API credit. It starts only by hand, and only people with write access can start it. The script is `scripts/record-hadith.mjs`.
 

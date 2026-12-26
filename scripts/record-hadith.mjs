@@ -15,6 +15,7 @@ import {spawnSync} from "node:child_process";
 import {join} from "node:path";
 
 const DIR="audio/hadith",MANIFEST=join(DIR,"manifest.json"),RATE=24000;
+const NEW=process.env.NEW_DIR||"new-recordings"; // new files go here; save-recordings.mjs puts them in the repository
 const SAMPLES=["S12","N7","N1"]; // 6, 30 and 87 words
 const STYLE="calm, clear, formal Arabic reading"; // kept short: Google says long style text makes a voice drift
 const LISTENER="gemini-3.8-flash",TAKES=3,STOP_AFTER=100*60*1000;
@@ -175,7 +176,7 @@ async function main(){
   if(!checkKey&&!dry)throw new Fatal("The GEMINI_API_KEY secret is missing. It is needed to check the words of each recording.");
 
   const hadith=readHadith().filter(h=>SCOPE==="all"||SAMPLES.includes(h.id)),began=Date.now();
-  const man=existsSync(MANIFEST)?JSON.parse(readFileSync(MANIFEST,"utf8")):{voices:[]};
+  const man=existsSync(MANIFEST)?JSON.parse(readFileSync(MANIFEST,"utf8")):{voices:[]},fresh={voices:[]};
   let made=0,skipped=0,errors=0,seconds=0;const failed=[],listen=[];
   const report=()=>{
     const out=[`${dry?"Would record":"Recorded"} ${made}, already there ${skipped}, not published ${failed.length}, ${(seconds/60).toFixed(1)} minutes of audio.`];
@@ -199,11 +200,11 @@ async function main(){
   }
   try{
     for(const voice of voices){
-      const vkey=`${PROVIDER}-${voice.toLowerCase()}`,dir=join(DIR,vkey);
-      let v=man.voices.find(x=>x.key===vkey);
+      const vkey=`${PROVIDER}-${voice.toLowerCase()}`,dir=join(NEW,vkey),old=man.voices.find(x=>x.key===vkey);
+      let v;
       for(const h of hadith){
-        const file=join(dir,`${h.id}.mp3`),hash=textHash(h);
-        if(v?.files[h.id]?.hash===hash&&existsSync(file)&&statSync(file).size>1000){skipped++;continue;}
+        const file=join(dir,`${h.id}.mp3`),have=join(DIR,vkey,`${h.id}.mp3`),hash=textHash(h);
+        if(old?.files[h.id]?.hash===hash&&existsSync(have)&&statSync(have).size>1000){skipped++;continue;}
         const parts=pieces(spoken(h));
         if(dry){console.log(`would record ${vkey} ${h.id} (${parts.length} piece${parts.length>1?"s":""})`);made++;continue;}
         if(Date.now()-began>STOP_AFTER)throw new Fatal("Stopped to save the work before GitHub's time limit. Run it again to carry on.");
@@ -215,9 +216,9 @@ async function main(){
             bufs.push(got.pcm);near.push(...got.near);sec+=got.sec;
           }
           mkdirSync(dir,{recursive:true});saveMp3(Buffer.concat(bufs),file);
-          if(!v){v={key:vkey,name:`${voice[0].toUpperCase()}${voice.slice(1)} (${PROVIDER==="openai"?"OpenAI":"Gemini"})`,model:p.model,files:{}};man.voices.push(v);}
+          if(!v){v={key:vkey,name:`${voice[0].toUpperCase()}${voice.slice(1)} (${PROVIDER==="openai"?"OpenAI":"Gemini"})`,model:p.model,files:{}};fresh.voices.push(v);}
           v.files[h.id]={hash,sec:+sec.toFixed(1),checked:true};
-          writeFileSync(MANIFEST,JSON.stringify(man,null,1)+"\n"); // after every file, so a stopped run loses nothing
+          writeFileSync(join(NEW,"manifest.json"),JSON.stringify(fresh,null,1)+"\n"); // after every file, so a stopped run loses nothing
           made++;seconds+=sec;console.log(`${vkey} ${h.id}: ${sec.toFixed(1)} s, words match`);
           if(near.length)listen.push(`${vkey} ${h.ref}: ${near.join("; ")}`);
         }catch(e){

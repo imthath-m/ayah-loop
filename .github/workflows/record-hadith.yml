@@ -37,7 +37,16 @@ jobs:
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
+          ref: main # the newest version, also when an old run is re-run
           persist-credentials: false
+      # "Re-run jobs" repeats this file as it was on the day of that run. Stop before spending anything if it is old.
+      - name: Check this is the newest recorder
+        run: |
+          git fetch -q --depth=1 origin "$GITHUB_SHA"
+          if ! git diff --quiet "$GITHUB_SHA" HEAD -- .github/workflows/record-hadith.yml; then
+            echo "::error::This is a re-run of an old version, so nothing was recorded. Open Actions, Record hadith, and press Run workflow instead."
+            exit 1
+          fi
       - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
       - name: Record
         env:
@@ -47,18 +56,24 @@ jobs:
           API_KEY: ${{ inputs.provider == 'gemini' && secrets.GEMINI_API_KEY || inputs.provider == 'openai' && secrets.OPENAI_API_KEY || '' }}
           CHECK_KEY: ${{ secrets.GEMINI_API_KEY }} # listens back to every recording
         run: node scripts/record-hadith.mjs
+      # Both steps below run even if recording stopped early, to keep what was paid for.
+      - name: Keep a copy under Artifacts
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: hadith-recordings-${{ github.run_attempt }}
+          path: new-recordings/
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Save the recordings
-        if: always() # keep what was paid for, even if the run failed
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add audio/hadith
-          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          if [ ! -f new-recordings/manifest.json ]; then echo "Nothing new to save."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "Add AI-generated hadith recordings"
           gh auth setup-git
-          git pull -q --rebase origin main
-          git push -q origin HEAD:main
+          node scripts/save-recordings.mjs
           # A push from a workflow may not start a Pages build by itself.
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || echo "::warning::Saved, but could not ask GitHub Pages to rebuild."
