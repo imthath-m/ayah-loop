@@ -57,6 +57,341 @@
      "hash": "82a2a982",
      "sec": 5.8,
      "checked": true
+    },
+    "N2": {
+     "hash": "3c889d0c",
+     "sec": 118.9,
+     "checked": true
+    },
+    "N3": {
+     "hash": "4b1d642f",
+     "sec": 30.2,
+     "checked": true
+    },
+    "N4": {
+     "hash": "1fe099aa",
+     "sec": 69.6,
+     "checked": true
+    },
+    "N5": {
+     "hash": "f663280a",
+     "sec": 24.1,
+     "checked": true
+    },
+    "N6": {
+     "hash": "e20be47a",
+     "sec": 51,
+     "checked": true
+    },
+    "N8": {
+     "hash": "32c0c00f",
+     "sec": 28.3,
+     "checked": true
+    },
+    "N9": {
+     "hash": "69b787a1",
+     "sec": 25.5,
+     "checked": true
+    },
+    "N10": {
+     "hash": "46f0d4d2",
+     "sec": 50.9,
+     "checked": true
+    },
+    "N11": {
+     "hash": "d3110be6",
+     "sec": 23.2,
+     "checked": true
+    },
+    "N12": {
+     "hash": "d447492c",
+     "sec": 16,
+     "checked": true
+    },
+    "N13": {
+     "hash": "17d5af49",
+     "sec": 17,
+     "checked": true
+    },
+    "N14": {
+     "hash": "040df844",
+     "sec": 18.9,
+     "checked": true
+    },
+    "N15": {
+     "hash": "2ba575cb",
+     "sec": 25,
+     "checked": true
+    },
+    "N16": {
+     "hash": "eaf389b2",
+     "sec": 15.6,
+     "checked": true
+    },
+    "N17": {
+     "hash": "4797cc0b",
+     "sec": 23.8,
+     "checked": true
+    },
+    "N18": {
+     "hash": "a3694ef4",
+     "sec": 23.4,
+     "checked": true
+    },
+    "A1a": {
+     "hash": "8b3013c9",
+     "sec": 4,
+     "checked": true
+    },
+    "A1b": {
+     "hash": "c86638dd",
+     "sec": 3.6,
+     "checked": true
+    },
+    "A2a": {
+     "hash": "9df85f3a",
+     "sec": 2.9,
+     "checked": true
+    },
+    "A2b": {
+     "hash": "df6c6217",
+     "sec": 6.7,
+     "checked": true
+    },
+    "A3": {
+     "hash": "842845e2",
+     "sec": 2.8,
+     "checked": true
+    },
+    "A4": {
+     "hash": "f55c79d8",
+     "sec": 7.1,
+     "checked": true
+    },
+    "A5a": {
+     "hash": "b41f8023",
+     "sec": 2.7,
+     "checked": true
+    },
+    "A5b": {
+     "hash": "46f78e8b",
+     "sec": 8.4,
+     "checked": true
+    },
+    "A6": {
+     "hash": "4aaea8f0",
+     "sec": 27.6,
+     "checked": true
+    },
+    "A7a": {
+     "hash": "90e36186",
+     "sec": 12.8,
+     "checked": true
+    },
+    "A7b": {
+     "hash": "78b608f6",
+     "sec": 3.2,
+     "checked": true
+    },
+    "A7c": {
+     "hash": "b1ec60d5",
+     "sec": 5.2,
+     "checked": true
+    },
+    "A8a": {
+     "hash": "b67e29b7",
+     "sec": 9.1,
+     "checked": true
+    },
+    "A8b": {
+     "hash": "054138e4",
+     "sec": 8.7,
+     "checked": true
+    },
+    "A10": {
+     "hash": "42b5b81e",
+     "sec": 15.6,
+     "checked": true
+    },
+    "A12": {
+     "hash": "00cf9a68",
+     "sec": 5.2,
+     "checked": true
+    },
+    "F1a": {
+     "hash": "981e3232",
+     "sec": 4.5,
+     "checked": true
+    },
+    "F1b": {
+     "hash": "e17185a3",
+     "sec": 5,
+     "checked": true
+    },
+    "F2": {
+     "hash": "b3aafb9f",
+     "sec": 3.9,
+     "checked": true
+    },
+    "F3a": {
+     "hash": "0b8a5695",
+     "sec": 3.3,
+     "checked": true
+    },
+    "F3b": {
+     "hash": "afaae1a5",
+     "sec": 12.3,
+     "checked": true
+    },
+    "F4": {
+     "hash": "e0d53543",
+     "sec": 15,
+     "checked": true
+    },
+    "F5a": {
+     "hash": "fdf22a43",
+     "sec": 8.2,
+     "checked": true
+    },
+    "F5b": {
+     "hash": "8a6133af",
+     "sec": 7.5,
+     "checked": true
+    },
+    "F6a": {
+     "hash": "0b64712c",
+     "sec": 3.4,
+     "checked": true
+    },
+    "F6b": {
+     "hash": "0f3ccb53",
+     "sec": 2.4,
+     "checked": true
+    },
+    "F7": {
+     "hash": "803d21fc",
+     "sec": 4.4,
+     "checked": true
+    },
+    "F9": {
+     "hash": "2547281b",
+     "sec": 5.4,
+     "checked": true
+    },
+    "F10": {
+     "hash": "ca9a8008",
+     "sec": 14.9,
+     "checked": true
+    },
+    "F11": {
+     "hash": "3f9c6c24",
+     "sec": 20.3,
+     "checked": true
+    },
+    "F12": {
+     "hash": "e8f581ed",
+     "sec": 27.4,
+     "checked": true
+    },
+    "F13": {
+     "hash": "a70d496f",
+     "sec": 12.2,
+     "checked": true
+    },
+    "Q1a": {
+     "hash": "6bdde7ec",
+     "sec": 24.4,
+     "checked": true
+    },
+    "Q1b": {
+     "hash": "8d7567a6",
+     "sec": 12.6,
+     "checked": true
+    },
+    "Q3b": {
+     "hash": "6d741fc5",
+     "sec": 7.2,
+     "checked": true
+    },
+    "Q7": {
+     "hash": "433a035b",
+     "sec": 9.8,
+     "checked": true
+    },
+    "Q9": {
+     "hash": "a5890bad",
+     "sec": 60.4,
+     "checked": true
+    },
+    "Q11": {
+     "hash": "b869a69c",
+     "sec": 11.4,
+     "checked": true
+    },
+    "Q12": {
+     "hash": "e70c4c3d",
+     "sec": 10.2,
+     "checked": true
+    },
+    "Q13": {
+     "hash": "490bbeeb",
+     "sec": 5.8,
+     "checked": true
+    },
+    "S1a": {
+     "hash": "64b688c1",
+     "sec": 2.2,
+     "checked": true
+    },
+    "S1b": {
+     "hash": "a28cd0de",
+     "sec": 6.5,
+     "checked": true
+    },
+    "S2": {
+     "hash": "f4c945d2",
+     "sec": 4,
+     "checked": true
+    },
+    "S3": {
+     "hash": "ed105ca2",
+     "sec": 12.8,
+     "checked": true
+    },
+    "S4": {
+     "hash": "3c97954f",
+     "sec": 7.3,
+     "checked": true
+    },
+    "S5": {
+     "hash": "707614a4",
+     "sec": 18.7,
+     "checked": true
+    },
+    "S6": {
+     "hash": "80aa008c",
+     "sec": 13.7,
+     "checked": true
+    },
+    "S8": {
+     "hash": "6493d4a3",
+     "sec": 13.2,
+     "checked": true
+    },
+    "S9": {
+     "hash": "1a16b2df",
+     "sec": 8.2,
+     "checked": true
+    },
+    "S10": {
+     "hash": "17ee8e27",
+     "sec": 11.2,
+     "checked": true
+    },
+    "S11": {
+     "hash": "ada38286",
+     "sec": 12,
+     "checked": true
     }
    }
   },
