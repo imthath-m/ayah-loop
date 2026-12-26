@@ -62,8 +62,6 @@ ol.list.hl li{grid-template-columns:2rem 1fr}
 .hl li>div{min-width:0}
 .hl .ref .g{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 7px;white-space:nowrap;display:inline-block}
 .hl .ref .g.mixed,.hl .ref .g.mursal{color:var(--warn);border-color:currentColor}
-.hl .ref .ai{color:var(--accent);border-color:currentColor}
-.checks label.off{opacity:.45;cursor:not-allowed}
 .grade,.gnote{margin:0 0 6px;font-size:13px;line-height:1.5}
 .grade b{font-weight:600}
 .grade.mixed b,.grade.mursal b{color:var(--warn)}
@@ -253,9 +251,9 @@ ol.list li.cur .idx{color:var(--accent);font-weight:600}
     <select id="hGap"></select>
   </section>
 
-  <section class="checks">
-    <label id="hChunkL"><input type="checkbox" id="hChunk" checked> <span data-i18n="chunk"></span></label>
-    <label id="hStripL"><input type="checkbox" id="hStrip"> <span data-i18n="strip"></span></label>
+  <section class="checks" id="hDevOnly">
+    <label><input type="checkbox" id="hChunk" checked> <span data-i18n="chunk"></span></label>
+    <label><input type="checkbox" id="hStrip"> <span data-i18n="strip"></span></label>
   </section>
 
   <section class="tips">
@@ -289,23 +287,22 @@ const I18N={
     offline:"No connection. Playback will continue when the network returns.",
     tabQuran:"Quran", tabHadith:"Hadith",
     topicEmpty:"None of your verses belong to this subject. Tap All to see them.",
-    hTagline:"The first 18 of Imam an-Nawawi's 40 hadith and hadith from the HGWC 1st-year muthoon, read aloud by your phone's Arabic voice.",
+    hTagline:"The first 18 of Imam an-Nawawi's 40 hadith and hadith from the HGWC 1st-year muthoon, read aloud by an AI voice or by your phone's own.",
     topics:{all:"All",basics:"Basics",aqeedah:"Aqeedah",fiqh:"Fiqh",quran:"Quran",seerah:"Seerah"},
     hPos:(i,n)=>`Hadith ${i} of ${n}`, hCount:n=>`${n} hadith`, hTap:"Tap a hadith to start from it",
     hPrev:"Previous hadith", hPlayEach:"Play each", hTimes:"Times to play each hadith", hNext:"Next hadith",
     voice:"Voice", speed:"Speed", gap:"Pause between plays", gapNone:"No pause", sec:n=>`${n} ${n===1?"second":"seconds"}`,
     chunk:"Pause at punctuation", strip:"Read without tashkeel",
-    onDevice:"on device", online:"online",
     noVoice:"No Arabic voice on this phone. iPhone: Settings → Accessibility → Spoken Content → Voices → Arabic. Android: Settings → Text-to-speech → Google → Install voice data → Arabic. Then reload this page.",
-    deviceVoices:"This phone's voices", aiVoices:"AI-generated recordings", aiVoice:"AI voice", aiUnchecked:"words not checked", aiCount:(n,N)=>n<N?` · ${n} of ${N}`:"",
-    aiNote:"This voice is AI-generated, not a person. It can misread a word. Ask someone who knows the text to check a recording before you memorise from it. The two punctuation and tashkeel options below apply only to this phone's voices.",
+    deviceVoice:"On device", aiVoice:"AI voice",
+    aiNote:"This voice is AI-generated, not a person. It can misread a word. Ask someone who knows the text to check a recording before you memorise from it.",
     recMissing:"No recording for this hadith yet. Using this phone's voice.", recFail:"Couldn't load the recording. Using this phone's voice.",
     noSpeech:"This browser can't read text aloud. Try Safari on iPhone or Chrome on Android.",
     notInBook:"ref not in book",
     grades:{sahih:"Sahih",hasan:"Hasan",mixed:"Scholars differ",mursal:"Mursal"},verdicts:{},
     hTipsTitle:"Listening tips",
-    hTipScreen:"Keep the screen on. Speech stops when the phone locks, so the page keeps the screen awake while playing.",
-    hTipVoice:"Voices marked on device work without mobile data. On iPhone, download the enhanced Arabic voice for clearer pronunciation.",
+    hTipScreen:"The on-device voice stops when the phone locks, so the page keeps the screen awake while it plays.",
+    hTipVoice:"The AI voice uses mobile data. The on-device voice does not. On iPhone, download the enhanced Arabic voice for clearer pronunciation.",
     hTipCheck:"The Arabic and gradings were checked against sunnah.com and other hadith sources. Where the book differs, a note says so. Ask your teacher which wording to memorise."
   },
   ta:{
@@ -328,24 +325,23 @@ const I18N={
     offline:"இணைப்பு இல்லை. நெட்வொர்க் திரும்பியதும் ஒலி தொடரும்.",
     tabQuran:"குர்ஆன்", tabHadith:"ஹதீஸ்",
     topicEmpty:"உங்கள் வசனங்களில் எதுவும் இந்தப் பாடத்தில் இல்லை. அவற்றைப் பார்க்க அனைத்தும் என்பதைத் தட்டுங்கள்.",
-    hTagline:"இமாம் நவவியின் 40 ஹதீஸ்களில் முதல் 18 மற்றும் HGWC முதல் வருட முத்தூன் புத்தகத்திலுள்ள ஹதீஸ்கள், உங்கள் போனின் அரபு குரலில்.",
+    hTagline:"இமாம் நவவியின் 40 ஹதீஸ்களில் முதல் 18 மற்றும் HGWC முதல் வருட முத்தூன் புத்தகத்திலுள்ள ஹதீஸ்கள், AI குரலில் அல்லது உங்கள் போனின் அரபு குரலில்.",
     topics:{all:"அனைத்தும்",basics:"அடிப்படை",aqeedah:"அகீதா",fiqh:"ஃபிக்ஹ்",quran:"குர்ஆன்",seerah:"ஸீரா"},
     hPos:(i,n)=>`ஹதீஸ் ${i} / ${n}`, hCount:n=>`${n} ஹதீஸ்கள்`, hTap:"எந்த ஹதீஸிலிருந்தும் தொடங்க அதைத் தட்டுங்கள்",
     hPrev:"முந்தைய ஹதீஸ்", hPlayEach:"ஒவ்வொரு ஹதீஸும் (முறை)", hTimes:"ஒவ்வொரு ஹதீஸும் ஒலிக்கும் முறை", hNext:"அடுத்த ஹதீஸ்",
     voice:"குரல்", speed:"வேகம்", gap:"ஒவ்வொரு முறைக்கும் இடையே இடைவெளி", gapNone:"இடைவெளி இல்லை", sec:n=>`${n} வினாடி`,
     chunk:"நிறுத்தக் குறிகளில் சற்று நிறுத்து", strip:"தஷ்கீல் இல்லாமல் வாசி",
-    onDevice:"போனில்", online:"ஆன்லைன்",
     noVoice:"இந்த போனில் அரபு குரல் இல்லை. iPhone: Settings → Accessibility → Spoken Content → Voices → Arabic. Android: Settings → Text-to-speech → Google → Install voice data → Arabic. பிறகு இந்தப் பக்கத்தை மீண்டும் ஏற்றுங்கள்.",
-    deviceVoices:"இந்த போனின் குரல்கள்", aiVoices:"AI உருவாக்கிய பதிவுகள்", aiVoice:"AI குரல்", aiUnchecked:"சொற்கள் சரிபார்க்கப்படவில்லை", aiCount:(n,N)=>n<N?` · ${n} / ${N}`:"",
-    aiNote:"இது AI உருவாக்கிய குரல், மனிதக் குரல் அல்ல. இது சொற்களைத் தவறாக வாசிக்கலாம். மனனம் செய்வதற்கு முன், உரையை நன்கு அறிந்த ஒருவரிடம் பதிவைச் சரிபார்க்கவும். கீழே உள்ள நிறுத்தக் குறி, தஷ்கீல் விருப்பங்கள் இந்த போனின் குரல்களுக்கு மட்டுமே பொருந்தும்.",
+    deviceVoice:"போனில் உள்ள குரல்", aiVoice:"AI குரல்",
+    aiNote:"இது AI உருவாக்கிய குரல், மனிதக் குரல் அல்ல. இது சொற்களைத் தவறாக வாசிக்கலாம். மனனம் செய்வதற்கு முன், உரையை நன்கு அறிந்த ஒருவரிடம் பதிவைச் சரிபார்க்கவும்.",
     recMissing:"இந்த ஹதீஸுக்கு இன்னும் பதிவு இல்லை. போனின் குரல் பயன்படுத்தப்படுகிறது.", recFail:"பதிவை ஏற்ற முடியவில்லை. போனின் குரல் பயன்படுத்தப்படுகிறது.",
     noSpeech:"இந்த உலாவியால் உரையை வாசிக்க முடியாது. iPhone-ல் Safari அல்லது Android-ல் Chrome பயன்படுத்துங்கள்.",
     notInBook:"புத்தகத்தில் ஆதாரம் இல்லை",
     grades:{sahih:"ஸஹீஹ்",hasan:"ஹஸன்",mixed:"கருத்து வேறுபாடு",mursal:"முர்ஸல்"},
     verdicts:{"sahih":"ஸஹீஹ்","hasan":"ஹஸன்","hasan sahih":"ஹஸன் ஸஹீஹ்","hasan li-ghayrihi":"ஹஸன் லிகைரிஹி","weak":"பலவீனமானது","weak chain":"தொடர் பலவீனமானது","munkar":"முன்கர்","mursal":"முர்ஸல்","defective":"குறையுள்ளது","mursal, strengthened by other reports":"முர்ஸல், பிற அறிவிப்புகளால் வலுப்பெறுகிறது"},
     hTipsTitle:"கேட்கும் குறிப்புகள்",
-    hTipScreen:"திரையை அணைக்காதீர்கள். போன் பூட்டப்பட்டால் வாசிப்பு நின்றுவிடும். அதனால் ஒலிக்கும்போது இந்தப் பக்கம் திரையை விழிப்புடன் வைக்கும்.",
-    hTipVoice:"‘போனில்’ எனக் குறிக்கப்பட்ட குரல்களுக்கு மொபைல் டேட்டா தேவையில்லை. iPhone-ல் தெளிவான உச்சரிப்புக்கு enhanced அரபு குரலைப் பதிவிறக்குங்கள்.",
+    hTipScreen:"போன் பூட்டப்பட்டால் போனில் உள்ள குரல் நின்றுவிடும். அதனால் அது ஒலிக்கும்போது இந்தப் பக்கம் திரையை விழிப்புடன் வைக்கும்.",
+    hTipVoice:"AI குரலுக்கு மொபைல் டேட்டா தேவை. போனில் உள்ள குரலுக்குத் தேவையில்லை. iPhone-ல் தெளிவான உச்சரிப்புக்கு enhanced அரபு குரலைப் பதிவிறக்குங்கள்.",
     hTipCheck:"அரபு உரையும் தரமும் sunnah.com மற்றும் பிற ஹதீஸ் ஆதாரங்களுடன் சரிபார்க்கப்பட்டன. புத்தகம் வேறுபடும் இடங்களில் குறிப்பு உள்ளது. எந்த வார்த்தைகளை மனனம் செய்வது என்று ஆசிரியரிடம் கேளுங்கள்."
   }
 };
@@ -588,7 +584,7 @@ if(typeof module!=="undefined")module.exports={parse,fromGlobal,urlFor,TOTAL};
 </script>
 <script>
 /* Hadith tab: plays the hadith below with the device's own Arabic text-to-speech voice,
-   or with AI-generated MP3s from audio/hadith when the listener picks one.
+   or with AI-generated MP3s from audio/hadith, which is the default.
    scripts/record-hadith.mjs reads this array, so keep one JSON object per line. */
 const HADITH=[
 {"id": "N1", "topic": "basics", "ch": 1, "chTitle": "الأربعون النووية", "ref": "Nawawi 1 · Bukhari & Muslim", "ar": "عَنْ أَمِيرِ الْمُؤْمِنِينَ أَبِي حَفْصٍ عُمَرَ بْنِ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُ قَالَ: سَمِعْتُ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يَقُولُ: «إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إلَى اللَّهِ وَرَسُولِهِ فَهِجْرَتُهُ إلَى اللَّهِ وَرَسُولِهِ، وَمَنْ كَانَتْ هِجْرَتُهُ لِدُنْيَا يُصِيبُهَا أَوْ امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إلَى مَا هَاجَرَ إلَيْهِ». رَوَاهُ إِمَامَا الْمُحَدِّثِينَ أَبُو عَبْدِ اللَّهِ مُحَمَّدُ بْنُ إِسْمَاعِيلَ بْنِ إِبْرَاهِيمَ بْنِ الْمُغِيرَةِ بْنِ بَرْدِزْبَهْ الْبُخَارِيُّ الْجُعْفِيُّ، وَأَبُو الْحُسَيْنِ مُسْلِمُ بْنُ الْحَجَّاجِ بْنِ مُسْلِمٍ الْقُشَيْرِيُّ النَّيْسَابُورِيُّ رَضِيَ اللَّهُ عَنْهُمَا فِي صَحِيحَيْهِمَا اللَّذَيْنِ هُمَا أَصَحُّ الْكُتُبِ الْمُصَنَّفَةِ.", "grade": "sahih", "by": [["Bukhari"], ["Muslim"]]},
@@ -678,23 +674,24 @@ if(typeof document!=="undefined")(function(){
 
   let lang=store.get("al.lang","en")==="ta"?"ta":"en";
   const T=()=>I18N[lang];
-  const S={voice:store.get("hl.voice",""),rate:+store.get("hl.rate","0.8")||0.8,gap:+store.get("hl.gap","1"),
+  // "hl.mode" is new, so everyone starts on the AI voice, also with an older saved voice. Their next choice stays.
+  const S={mode:store.get("hl.mode","ai")==="device"?"device":"ai",rate:+store.get("hl.rate","0.8")||0.8,gap:+store.get("hl.gap","1"),
     chunk:store.get("hl.chunk","1")==="1",strip:store.get("hl.strip","0")==="1",topic:store.get("hl.topic","all")};
   if(!TOPICS.includes(S.topic))S.topic="all";
-  let list=[],idx=0,rep=1,playing=false,gen=0,timer=null,keep=null,wake=null,voices=[],statusKey=null;
+  let list=[],idx=0,rep=1,playing=false,gen=0,timer=null,keep=null,wake=null,devVoice=null,statusKey=null;
   const curId=store.get("hl.cur","");
 
-  // ---- AI recordings (optional) ----
-  // audio/hadith/manifest.json lists the voices. Each file carries a hash of the text it was made from,
+  // ---- AI recordings ----
+  // audio/hadith/manifest.json lists every recorded voice. AI_VOICE is the one the app plays. Each file carries a hash of the text it was made from,
   // so a recording is ignored once the hadith's wording changes.
-  const REC_DIR="audio/hadith/";
-  let recVoices=[],recKey=store.get("hl.rec",""),recRate=+store.get("hl.recRate","1")||1,note=null;
+  const REC_DIR="audio/hadith/",AI_VOICE="gemini-charon";
+  let recSet=null,recReady=null,recLoaded=false,recRate=+store.get("hl.recRate","1")||1,note=null;
   const rec=new Audio();rec.preload="auto";
   let recUrl="",recActive=false,held="",owns=false,primed=false,recDone=null,recWatch=null;
   function textHash(h){let x=2166136261;for(const c of new TextEncoder().encode(JSON.stringify([h.ar,h.say||[]]))){x^=c;x=Math.imul(x,16777619)>>>0;}return x.toString(16).padStart(8,"0");}
-  const recVoice=()=>recVoices.find(v=>v.key===recKey);
-  function recFile(h){const v=recVoice(),f=v&&h&&v.files[h.id];return f&&f.hash===textHash(h)?`${REC_DIR}${v.key}/${h.id}.mp3?v=${f.hash}`:"";}
-  const canPlay=()=>!!(synth||recVoice());
+  const aiMode=()=>S.mode==="ai";
+  function recFile(h){const v=aiMode()&&recSet,f=v&&h&&v.files[h.id];return f&&f.hash===textHash(h)?`${REC_DIR}${v.key}/${h.id}.mp3?v=${f.hash}`:"";}
+  const canPlay=()=>!!synth||aiMode();
   // Silence as a WAV. Played on the same element between repeats, so playback survives a locked screen.
   function silence(sec){
     const n=Math.max(1,Math.round(8000*sec)),b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer);
@@ -707,7 +704,7 @@ if(typeof document!=="undefined")(function(){
   const silentUrl=s=>silences[s]||(silences[s]=silence(s));
   // Phones only allow audio that was first started by a tap.
   function prime(){
-    if(primed||!recVoice()||recFile(list[idx]))return;
+    if(primed||!aiMode()||recFile(list[idx]))return;
     primed=true;rec.src=silentUrl(0.05);recUrl="";const p=rec.play();if(p&&p.catch)p.catch(()=>{});
   }
   function haltRec(){recActive=false;recDone=null;clearTimeout(recWatch);if(!rec.paused)rec.pause();}
@@ -717,7 +714,7 @@ if(typeof document!=="undefined")(function(){
     owns=true;
     on("play",()=>{if(!playing)start();});on("pause",()=>stop());
     on("nexttrack",()=>pickIndex(idx+1));on("previoustrack",()=>pickIndex(idx-1));
-    try{ms.metadata=new MediaMetadata({title:h.ref,artist:T().aiVoice+" · "+recVoice().name,album:`Ayah Loop · ${idx+1}/${list.length}`,
+    try{ms.metadata=new MediaMetadata({title:h.ref,artist:T().aiVoice,album:`Ayah Loop · ${idx+1}/${list.length}`,
       artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});ms.playbackState="playing";}catch(e){}
   }
   function playRec(h,url,g,done){
@@ -743,14 +740,11 @@ if(typeof document!=="undefined")(function(){
   rec.addEventListener("error",()=>{const d=recDone;if(recActive&&d&&d.g===gen)d.fail();});
   // A phone call or unplugged earphones pauses the audio without a tap here.
   rec.addEventListener("pause",()=>{if(recActive&&playing&&rec.paused&&!rec.ended)stop();});
-  async function loadRecordings(){
-    try{
-      const r=await fetch(REC_DIR+"manifest.json",{cache:"no-cache"});if(!r.ok)return;
-      const m=await r.json(),ids=new Map(HADITH.map(h=>[h.id,textHash(h)]));
-      recVoices=(m.voices||[]).filter(v=>/^[a-z]+-[a-z0-9]+$/i.test(v.key)&&v.files&&Object.keys(v.files).some(id=>ids.get(id)===v.files[id].hash));
-    }catch(e){return;}
-    if(!recVoices.length)return;
-    loadVoices();paintSettings();paintList();paintButtons();
+  function loadRecordings(){
+    recLoaded=false;
+    const slow=new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),8000));
+    recReady=Promise.race([fetch(REC_DIR+"manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null),slow])
+      .then(m=>{const v=m&&(m.voices||[]).find(v=>v.key===AI_VOICE);if(v&&v.files)recSet=v;},()=>{}).then(()=>{recLoaded=true;});
   }
 
   const reps=()=>{let n=parseInt($("hRepeats").value,10);if(!(n>=1))n=1;if(n>50)n=50;return n;};
@@ -766,33 +760,25 @@ if(typeof document!=="undefined")(function(){
   }
 
   // ---- voices ----
+  // Phones can list the same Arabic voice more than once, so the page picks the best one itself.
+  function pickVoice(ar){
+    const score=v=>(/enhanced|premium|natural|neural|siri/i.test(v.name+" "+v.voiceURI)?4:0)+(v.localService?2:0)+(/^ar[-_](001|SA)/i.test(v.lang)?1:0);
+    return ar.reduce((a,b)=>!a||score(b)>score(a)?b:a,null);
+  }
   function loadVoices(){
-    if(!synth){statusKey="noSpeech";$("hVoice").textContent="";addRecOptions($("hVoice"));paintStatus();return;}
-    const all=synth.getVoices(),ar=all.filter(v=>/^ar/i.test(v.lang));
-    voices=ar.length?ar:all;
-    const sel=$("hVoice");sel.textContent="";
-    for(const v of voices){const o=document.createElement("option");o.value=v.voiceURI;
-      o.textContent=`${v.name} · ${v.lang} · ${v.localService?T().onDevice:T().online}`;sel.appendChild(o);}
-    addRecOptions(sel);
-    if(voices.some(v=>v.voiceURI===S.voice)){if(!recVoice())sel.value=S.voice;}else if(voices[0])S.voice=voices[0].voiceURI;
-    if(statusKey==="noVoice"||statusKey===null)statusKey=(all.length&&!ar.length)?"noVoice":null;
+    if(!synth){statusKey="noSpeech";paintStatus();return;}
+    const all=synth.getVoices();
+    devVoice=pickVoice(all.filter(v=>/^ar/i.test(v.lang)));
+    statusKey=all.length&&!devVoice?"noVoice":null;
     paintStatus();
   }
-  // Adds the recorded voices under their own heading. With none, the list stays as it was.
-  function addRecOptions(sel){
-    if(!recVoices.length)return;
-    const t=T(),dev=document.createElement("optgroup"),ai=document.createElement("optgroup");
-    dev.label=t.deviceVoices;ai.label=t.aiVoices;
-    dev.append(...sel.querySelectorAll("option"));
-    for(const v of recVoices){const o=document.createElement("option");o.value="rec:"+v.key;
-      const n=HADITH.filter(h=>v.files[h.id]&&v.files[h.id].hash===textHash(h)).length;
-      o.textContent=`${t.aiVoice}: ${v.name}${t.aiCount(n,HADITH.length)}${Object.values(v.files).every(f=>f.checked)?"":" · "+t.aiUnchecked}`;ai.appendChild(o);}
-    if(dev.children.length)sel.appendChild(dev);
-    sel.appendChild(ai);
-    if(recVoice())sel.value="rec:"+recKey;else if(!dev.children.length)sel.selectedIndex=-1;
+  function paintPicker(){
+    const sel=$("hVoice"),t=T();sel.textContent="";
+    for(const [v,l] of [["ai",t.aiVoice],["device",t.deviceVoice]]){const o=document.createElement("option");o.value=v;o.textContent=l;sel.appendChild(o);}
+    sel.value=S.mode;
   }
   function paintStatus(){
-    const s=$("hStatus"),k=note||(recVoice()?null:statusKey);
+    const s=$("hStatus"),k=note||(aiMode()?null:statusKey);
     s.textContent=k?T()[k]:"";s.className="status"+(k&&k!=="recMissing"&&k!=="blocked"?" bad":"");
   }
 
@@ -825,7 +811,6 @@ if(typeof document!=="undefined")(function(){
       const r=document.createElement("div");r.className="ref";r.textContent=h.ref+(h.refInBook===false?" *":"");
       const tp=document.createElement("span");tp.textContent=topicLabel(h);r.appendChild(tp);
       const gr=document.createElement("span");gr.className="g "+h.grade;gr.textContent=T().grades[h.grade];r.appendChild(gr);
-      if(recFile(h)){const a=document.createElement("span");a.className="g ai";a.textContent=T().aiVoice;r.appendChild(a);}
       const s=document.createElement("div");s.className="snip";s.lang="ar";s.textContent=h.ar;
       d.append(r,s);li.append(n,d);li.classList.toggle("cur",i===idx);ol.appendChild(li);
     });
@@ -864,10 +849,11 @@ if(typeof document!=="undefined")(function(){
   }
   function paintSettings(){
     const t=T();
-    const ai=!!recVoice(),rate=ai?recRate:S.rate;
+    const ai=aiMode(),rate=ai?recRate:S.rate;
     $("hRate").value=rate;$("hRateVal").textContent=(+rate).toFixed(2)+"×";
     $("hAiNote").hidden=!ai;
-    for(const k of ["hChunk","hStrip"]){$(k).disabled=ai;$(k+"L").classList.toggle("off",ai);}
+    $("hDevOnly").hidden=ai;
+    paintPicker();
     const g=$("hGap");g.textContent="";
     for(const s of GAPS){const o=document.createElement("option");o.value=s;o.textContent=s?t.sec(s):t.gapNone;g.appendChild(o);}
     g.value=String(GAPS.includes(S.gap)?S.gap:1);
@@ -891,7 +877,7 @@ if(typeof document!=="undefined")(function(){
       const {text,seg}=parts[i++];
       if(!text){step();return;}
       const u=new SpeechSynthesisUtterance(text);
-      const v=voices.find(v=>v.voiceURI===S.voice);if(v){u.voice=v;u.lang=v.lang;}else u.lang="ar-SA";
+      const v=devVoice;if(v){u.voice=v;u.lang=v.lang;}else u.lang="ar-SA";
       u.rate=S.rate;
       let finished=false;
       const fin=()=>{if(finished)return;finished=true;clearTimeout(safety);if(g===gen)step();};
@@ -907,10 +893,11 @@ if(typeof document!=="undefined")(function(){
   function playCurrent(){
     const h=list[idx];if(!h||!playing)return;
     const g=++gen;paintCurrent();
+    if(aiMode()&&!recLoaded){recReady.then(()=>{if(g===gen&&playing)playCurrent();});return;}
     const url=recFile(h);
     const after=()=>{if(g!==gen)return;if(rep<reps()){rep++;playCurrent();}else go(idx+1);};
     if(url){playRec(h,url,g,()=>{S.gap>0?recGap(g,after):after();});return;}
-    note=recVoice()?"recMissing":null;paintStatus();
+    note=aiMode()?(recSet?"recMissing":"recFail"):null;paintStatus();
     speak(h,g,()=>{
       markSeg(null);
       timer=setTimeout(after,S.gap*1000);
@@ -933,8 +920,9 @@ if(typeof document!=="undefined")(function(){
   function start(){
     if(!canPlay()||!list.length)return;
     if(window.AyahTab)window.AyahTab.pause();
+    if(aiMode()&&recLoaded&&!recSet)loadRecordings(); // was offline: try again
     prime();
-    playing=true;if(!recFile(list[idx]))lockScreen(true);playCurrent();
+    playing=true;if(!aiMode()&&!recFile(list[idx]))lockScreen(true);playCurrent();
   }
   function stop(){
     // A paused recording picks up where it stopped. The phone's voice starts the hadith again.
@@ -952,16 +940,14 @@ if(typeof document!=="undefined")(function(){
   $("hList").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const li=e.target.closest("li[data-i]");if(li){e.preventDefault();pick(li);}}});
 
   $("hVoice").addEventListener("change",e=>{
-    const v=e.target.value,was=recKey,on=playing;
-    if(v.startsWith("rec:"))recKey=v.slice(4);else{recKey="";S.voice=v;store.set("hl.voice",S.voice);}
-    store.set("hl.rec",recKey);
-    if(was===recKey)return;
+    const on=playing;
     if(on||held)stop();
-    held="";note=null;paintSettings();paintList();paintButtons();paintStatus();
+    S.mode=e.target.value==="device"?"device":"ai";store.set("hl.mode",S.mode);
+    held="";note=null;paintSettings();paintButtons();paintStatus();
     if(on)start();
   });
   $("hRate").addEventListener("input",e=>{
-    if(recVoice()){recRate=+e.target.value;store.set("hl.recRate",recRate);if(recUrl)rec.playbackRate=recRate;}
+    if(aiMode()){recRate=+e.target.value;store.set("hl.recRate",recRate);if(recUrl)rec.playbackRate=recRate;}
     else{S.rate=+e.target.value;store.set("hl.rate",S.rate);}
     paintSettings();
   });

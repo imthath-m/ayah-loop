@@ -1,5 +1,19 @@
-# Records hadith as MP3s with an AI voice and commits them. Each run spends API credit.
-# It starts only by hand, and only people with write access to this repository can start it.
+# Records hadith as MP3s with an AI voice and adds them to audio/hadith. Each run spends API credit.
+#
+# Who can start it: only people with write access to this repository. It has no push, pull request or
+# schedule trigger. A fork gets a copy of this file but none of the secrets, so it cannot spend the credit.
+#
+# After adding hadith to index.html: Actions, Record hadith, Run workflow, keep the settings as they are.
+# - It records only what the chosen voice does not have yet. Hadith already recorded are never made again.
+# - If the Arabic of a hadith changes, that one counts as new, because its old recording has the old words.
+# - To redo one, delete its MP3 first.
+# - Use Run workflow, not Re-run jobs: a re-run repeats this file as it was that day.
+# - The run summary lists any hadith held back because the voice added, dropped or changed a word.
+# - The MP3s are also kept under Artifacts on the run page.
+#
+# Secrets (Settings, Secrets and variables, Actions): GEMINI_API_KEY, and OPENAI_API_KEY only for an OpenAI voice.
+# HTTP 402 means the Gemini prepay balance in Google AI Studio is empty. That is separate from Google Cloud billing.
+# The app plays the voice named AI_VOICE in index.html.
 name: Record hadith
 
 on:
@@ -11,14 +25,14 @@ on:
         options: [gemini, openai]
         default: gemini
       scope:
-        description: 3 samples, or all hadith
+        description: All hadith not recorded yet, or 3 samples
         type: choice
-        options: [samples, all]
-        default: samples
+        options: [all, samples]
+        default: all
       voices:
-        description: Voice names with commas. Blank tries two. Name one voice for "all".
+        description: Voice. The app plays Charon.
         type: string
-        default: ""
+        default: Charon
 
 permissions: {}
 
