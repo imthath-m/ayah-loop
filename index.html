@@ -132,6 +132,9 @@ ol.list li.cur .idx{color:var(--accent);font-weight:600}
 .idx{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .key{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
 .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.list li.grp{grid-template-columns:2rem 4.5rem 1fr auto;box-shadow:inset 3px 0 0 var(--accent)}
+ol.list li.grp.more{border-top-color:transparent}
+.gtag{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .empty{padding:18px 12px;color:var(--muted);text-align:center;display:block!important;cursor:default!important}
 
 .tips{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:8px}
@@ -288,13 +291,14 @@ const I18N={
     tagline:"Pick verses from any surahs. Play them in order, on repeat.",
     nowPlaying:"Now playing", ready:"Ready",
     pos:(i,n)=>`Ayah ${i} of ${n}`, rep:(r,R)=>`Play ${r} of ${R}`,
+    grpPos:(k,i,n)=>`${k} · verse ${i} of ${n}`, grpRep:(r,R)=>`Repeat ${r} of ${R}`, grpTag:k=>`Plays together: ${k}`,
     play:"Play", pause:"Pause", prev:"Previous verse", next:"Next verse",
     count:n=>`${n} ${n===1?"ayah":"ayahs"}`, tapHint:"Tap a verse to start from it",
     notFound:t=>`Not found: ${t}`, capped:n=>`Kept the first ${n} ayahs`,
     empty:"Add verses below to build the list.",
     verses:"Verses",
-    hint:"Use <code>2:255</code> for surah:ayah, <code>18:1-5</code> for a range, or a plain number like <code>231</code> for the ayah's position in the whole Quran (1–6236). Separate with commas, spaces or new lines.",
-    reciter:"Reciter", playEach:"Play each", fewer:"Fewer repeats", more:"More repeats", times:"Times to play each ayah",
+    hint:"Use <code>2:255</code> for surah:ayah, <code>18:1-5</code> for a range, or a plain number like <code>231</code> for the ayah's position in the whole Quran (1–6236). Separate with commas, spaces or new lines. Verses that follow each other, like <code>74:1-5</code>, play in order and repeat together.",
+    reciter:"Reciter", playEach:"Play each", fewer:"Fewer repeats", more:"More repeats", times:"Times to play each ayah or group",
     tipsTitle:"In the car",
     tipHome:"Add it to your home screen for one-tap access. On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open the browser menu and tap Add to Home screen.",
     tipLoop:"After the last verse the list starts again. Lock-screen, CarPlay and Android Auto controls work for pause and skip.",
@@ -326,13 +330,14 @@ const I18N={
     tagline:"எந்த சூராவிலிருந்தும் வசனங்களைத் தேர்ந்தெடுங்கள். அவற்றை வரிசையாக, மீண்டும் மீண்டும் கேளுங்கள்.",
     nowPlaying:"இப்போது ஒலிப்பது", ready:"தயார்",
     pos:(i,n)=>`ஆயத் ${i} / ${n}`, rep:(r,R)=>`முறை ${r} / ${R}`,
+    grpPos:(k,i,n)=>`${k} · வசனம் ${i} / ${n}`, grpRep:(r,R)=>`முறை ${r} / ${R}`, grpTag:k=>`ஒன்றாக ஒலிக்கும்: ${k}`,
     play:"ஒலிக்கச் செய்", pause:"இடைநிறுத்து", prev:"முந்தைய வசனம்", next:"அடுத்த வசனம்",
     count:n=>`${n} ஆயத்துகள்`, tapHint:"எந்த வசனத்திலிருந்தும் தொடங்க அதைத் தட்டுங்கள்",
     notFound:t=>`கிடைக்கவில்லை: ${t}`, capped:n=>`முதல் ${n} ஆயத்துகள் மட்டும் சேர்க்கப்பட்டன`,
     empty:"பட்டியலை உருவாக்க கீழே வசனங்களைச் சேர்க்கவும்.",
     verses:"வசனங்கள்",
-    hint:"சூரா:ஆயத்துக்கு <code>2:255</code>, வரம்புக்கு <code>18:1-5</code>, அல்லது முழு குர்ஆனில் ஆயத்தின் வரிசை எண்ணுக்கு <code>231</code> போன்ற எண் (1–6236) பயன்படுத்துங்கள். காற்புள்ளி, இடைவெளி அல்லது புதிய வரியால் பிரிக்கவும்.",
-    reciter:"ஓதுபவர்", playEach:"ஒவ்வொரு ஆயத்தும் (முறை)", fewer:"குறைவாக", more:"அதிகமாக", times:"ஒவ்வொரு ஆயத்தும் ஒலிக்கும் முறை",
+    hint:"சூரா:ஆயத்துக்கு <code>2:255</code>, வரம்புக்கு <code>18:1-5</code>, அல்லது முழு குர்ஆனில் ஆயத்தின் வரிசை எண்ணுக்கு <code>231</code> போன்ற எண் (1–6236) பயன்படுத்துங்கள். காற்புள்ளி, இடைவெளி அல்லது புதிய வரியால் பிரிக்கவும். <code>74:1-5</code> போன்ற அடுத்தடுத்த வசனங்கள் வரிசையாக ஒலித்து, ஒன்றாக மீண்டும் ஒலிக்கும்.",
+    reciter:"ஓதுபவர்", playEach:"எத்தனை முறை", fewer:"குறைவாக", more:"அதிகமாக", times:"ஒவ்வொரு ஆயத்தும் அல்லது தொகுப்பும் ஒலிக்கும் முறை",
     tipsTitle:"காரில்",
     tipHome:"ஒரே தட்டலில் திறக்க முகப்புத் திரையில் சேர்க்கவும். iPhone-ல் இந்தப் பக்கத்தை Safari-யில் திறந்து, Share-ஐத் தட்டி, Add to Home Screen-ஐத் தேர்ந்தெடுங்கள். Android-ல் உலாவியின் மெனுவைத் திறந்து Add to Home screen-ஐத் தட்டுங்கள்.",
     tipLoop:"கடைசி வசனத்துக்குப் பிறகு பட்டியல் மீண்டும் தொடங்கும். பூட்டுத் திரை, CarPlay, Android Auto கட்டுப்பாடுகளில் இடைநிறுத்தவும் தவிர்க்கவும் முடியும்.",
@@ -380,6 +385,7 @@ const RECITERS=[
 ];
 // Verses per subject from the HGWC 1st-year muthoon
 // (Aqeedah 1–12, Fiqh 1–13, Quran 1–13, Seerah 1–12). The book prints 4:36 as 5:36.
+// Verses that follow each other here play as one group (see groupsOf), so list them together only when they share a lesson.
 const Q_TOPICS={
   aqeedah:"7:40, 18:103, 18:104, 14:35, 2:137, 4:115, 9:100, 7:54, 36:82, 22:73, 4:36, 4:116, 16:36, 42:11, 38:75, 31:13, 5:72, 10:62, 10:63, 6:50, 7:188, 10:26, 20:5, 67:16, 66:6, 21:19, 2:79, 15:9, 5:75, 7:172",
   fiqh:"20:25, 20:26, 20:27, 20:28, 9:122, 9:28, 8:11, 6:145, 9:108, 5:6, 4:43, 2:222, 29:45, 30:31, 32:16",
@@ -422,6 +428,16 @@ function parse(text){
   }
   return {ayahs:out.slice(0,MAX_AYAHS),errors,capped:out.length>MAX_AYAHS};
 }
+// Verses next to each other in the list, in the same surah and with rising numbers, form one group.
+// Returns [first index, last index] for every position. A single verse is a group of one.
+function groupsOf(list){
+  const out=[];
+  list.forEach((g,i)=>{
+    const joined=i&&g===list[i-1]+1&&fromGlobal(g)[0]===fromGlobal(list[i-1])[0];
+    if(joined){out[i]=out[i-1];out[i][1]=i;}else out[i]=[i,i];
+  });
+  return out;
+}
 const pad=(n,w)=>String(n).padStart(w,"0");
 const urlFor=(rec,g)=>{const [s,a]=fromGlobal(g);return `https://everyayah.com/data/${rec}/${pad(s,3)}${pad(a,3)}.mp3`;};
 
@@ -443,10 +459,22 @@ if(typeof document!=="undefined"){
 
   const audio=new Audio();audio.preload="auto";
   const prefetch=new Audio();prefetch.preload="auto";prefetch.muted=true;
-  let ayahs=[],idx=Math.max(0,parseInt(store.get("al.idx")||"0",10)||0),rep=1,loadedKey="",statusKey=null,statusKind="";
+  let ayahs=[],groups=[],idx=Math.max(0,parseInt(store.get("al.idx")||"0",10)||0),rep=1,loadedKey="",statusKey=null,statusKind="";
 
   const reps=()=>{let n=parseInt($("repeats").value,10);if(!(n>=1))n=1;if(n>50)n=50;return n;};
   const playing=()=>!audio.paused&&!audio.ended;
+  // Position inside the current group: first and last index, size, and a label like 74:1-5.
+  function group(i){
+    const [a,b]=groups[i],[s,v]=fromGlobal(ayahs[a]);
+    return {a,b,n:b-a+1,key:b>a?`${s}:${v}-${v+b-a}`:`${s}:${v}`};
+  }
+  // What follows the current verse: the rest of the group, the group again, then the next item.
+  function upNext(){
+    const {a,b}=group(idx);
+    if(idx<b)return {i:idx+1,r:rep};
+    if(rep<reps())return {i:a,r:rep+1};
+    return {i:(idx+1)%ayahs.length,r:1};
+  }
   function setStatus(k,kind){statusKey=k;statusKind=kind||"";paintStatus();}
   function paintStatus(){const s=$("status");s.textContent=statusKey?T()[statusKey]:"";s.className="status"+(statusKind?" "+statusKind:"");}
 
@@ -455,7 +483,9 @@ if(typeof document!=="undefined"){
     if(!n){$("npKey").textContent="–";$("npName").textContent="";$("npPos").textContent=t.count(0);$("npRep").hidden=true;}
     else{const [s,a]=fromGlobal(ayahs[idx]);
       $("npKey").textContent=`${s}:${a}`;$("npName").textContent=NAMES[s-1];
-      $("npPos").textContent=t.pos(idx+1,n);$("npRep").hidden=false;$("npRep").textContent=t.rep(Math.min(rep,reps()),reps());}
+      const G=group(idx),R=reps(),r=Math.min(rep,R);
+      $("npPos").textContent=G.n>1?t.grpPos(G.key,idx-G.a+1,G.n):t.pos(idx+1,n);
+      $("npRep").hidden=false;$("npRep").textContent=G.n>1?t.grpRep(r,R):t.rep(r,R);}
     const p=playing();
     $("playIcon").innerHTML=p?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';
     $("play").setAttribute("aria-label",p?t.pause:t.play);
@@ -468,8 +498,8 @@ if(typeof document!=="undefined"){
   function updateSession(){
     if(!("mediaSession" in navigator)||!ayahs.length)return;
     if(window.HadithTab&&window.HadithTab.ownsSession())return;
-    const [s,a]=fromGlobal(ayahs[idx]);const rl=RECITERS.find(r=>r[0]===sel.value);
-    try{navigator.mediaSession.metadata=new MediaMetadata({title:`${s}:${a} ${NAMES[s-1]}`,artist:rl?rl[1]:"",album:`Ayah Loop · ${idx+1}/${ayahs.length}`,
+    const [s,a]=fromGlobal(ayahs[idx]);const rl=RECITERS.find(r=>r[0]===sel.value);const G=group(idx);
+    try{navigator.mediaSession.metadata=new MediaMetadata({title:`${s}:${a} ${NAMES[s-1]}`,artist:rl?rl[1]:"",album:G.n>1?`Ayah Loop · ${G.key} · ${idx-G.a+1}/${G.n}`:`Ayah Loop · ${idx+1}/${ayahs.length}`,
       artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});
       navigator.mediaSession.playbackState=playing()?"playing":"paused";}catch(e){}
   }
@@ -478,27 +508,38 @@ if(typeof document!=="undefined"){
     if(!ayahs.length)return;
     const url=urlFor(sel.value,ayahs[idx]);
     if(loadedKey!==url){audio.src=url;loadedKey=url;}
-    const nx=urlFor(sel.value,ayahs[(idx+1)%ayahs.length]);
-    if(prefetch.src!==nx){prefetch.src=nx;try{prefetch.load();}catch(e){}}
+    loadNext();
     store.set("al.idx",String(idx));
+  }
+  // Fetch the following verse early. When the same verse plays again, fetch the one after it.
+  function loadNext(){
+    if(!ayahs.length)return;
+    let {i}=upNext();if(i===idx)i=(idx+1)%ayahs.length;
+    const nx=urlFor(sel.value,ayahs[i]);
+    if(prefetch.src!==nx){prefetch.src=nx;try{prefetch.load();}catch(e){}}
   }
   function doPlay(){
     loadCurrent();
     const p=audio.play();
     if(p&&p.catch)p.catch(err=>{if(err&&err.name==="NotAllowedError")setStatus("blocked","");paintPlayer();});
   }
-  function go(i,autoplay){
+  // r: the repeat to continue with. Without it, moving inside a group keeps the repeat, and leaving it starts at 1.
+  function go(i,autoplay,r){
     if(!ayahs.length)return;
-    idx=((i%ayahs.length)+ayahs.length)%ayahs.length;rep=1;
+    i=((i%ayahs.length)+ayahs.length)%ayahs.length;
+    const same=i!==idx&&groups[i]===groups[idx];
+    idx=i;rep=r||(same?rep:1);
     loadCurrent();if(autoplay){audio.currentTime=0;doPlay();}paintPlayer();
     const cur=document.querySelector(`#list li[data-i="${idx}"]`);if(cur)cur.scrollIntoView({block:"nearest"});
   }
   const next=()=>go(idx+1,playing()||audio.ended);
-  function prev(){if(audio.currentTime>3){audio.currentTime=0;rep=1;paintPlayer();return;}go(idx-1,playing());}
+  function prev(){if(audio.currentTime>3){audio.currentTime=0;if(group(idx).n===1)rep=1;paintPlayer();return;}go(idx-1,playing());}
 
   audio.addEventListener("ended",()=>{
-    if(rep<reps()){rep++;audio.currentTime=0;doPlay();paintPlayer();}
-    else go(idx+1,true);
+    if(!ayahs.length)return;
+    const {i,r}=upNext();
+    if(i===idx&&r>1){rep=r;audio.currentTime=0;doPlay();paintPlayer();}
+    else go(i,true,r);
   });
   audio.addEventListener("play",()=>{if(window.HadithTab)window.HadithTab.releaseSession();bindSession();setStatus(null);paintPlayer();});
   audio.addEventListener("pause",paintPlayer);
@@ -507,7 +548,10 @@ if(typeof document!=="undefined"){
   audio.addEventListener("error",()=>{
     if(!audio.src)return;
     if(!navigator.onLine){setStatus("offline","bad");return;}
-    setStatus("loadErr","bad");clearTimeout(errTimer);errTimer=setTimeout(()=>go(idx+1,true),1200);
+    setStatus("loadErr","bad");clearTimeout(errTimer);errTimer=setTimeout(()=>{
+      if(!ayahs.length)return;
+      const {i,r}=upNext();if(i===idx)go(idx+1,true);else go(i,true,r);
+    },1200);
   });
   window.addEventListener("online",()=>{if(statusKey==="offline"){setStatus(null);loadedKey="";doPlay();}});
 
@@ -538,10 +582,11 @@ if(typeof document!=="undefined"){
     const prevG=ayahs[idx];
     const r=parse($("verses").value);
     paintTopics(r.ayahs);
-    ayahs=qTopic==="all"?r.ayahs:r.ayahs.filter(g=>TOPIC_SETS[qTopic].has(g));
+    ayahs=qTopic==="all"?r.ayahs:r.ayahs.filter(g=>TOPIC_SETS[qTopic].has(g));groups=groupsOf(ayahs);
     if(fresh===true)idx=0;
-    else if(prevG!==undefined){const j=ayahs.indexOf(prevG);if(j>=0)idx=j;}
+    else if(prevG!==undefined&&ayahs[idx]!==prevG){const j=ayahs.indexOf(prevG);if(j>=0)idx=j;}
     if(idx>=ayahs.length)idx=0;
+    if(fresh===true||ayahs[idx]!==prevG)rep=1;
     $("count").textContent=t.count(ayahs.length);
     const ec=$("errors");ec.textContent="";
     for(const e of r.errors){const s=document.createElement("span");s.className="err";s.textContent=t.notFound(e);ec.appendChild(s);}
@@ -554,21 +599,28 @@ if(typeof document!=="undefined"){
       const n=document.createElement("span");n.className="idx";n.textContent=i+1;
       const k=document.createElement("span");k.className="key";k.textContent=`${s}:${a}`;
       const nm=document.createElement("span");nm.className="name";nm.textContent=NAMES[s-1];
-      li.append(n,k,nm);list.appendChild(li);});
+      li.append(n,k,nm);
+      const G=group(i);
+      if(G.n>1){li.classList.add("grp");
+        if(i>G.a)li.classList.add("more");
+        else{const tg=document.createElement("span");tg.className="gtag";tg.textContent=G.key;tg.title=t.grpTag(G.key);li.append(tg);}}
+      list.appendChild(li);});
     store.set("al.verses",$("verses").value);store.set("al.reciter",sel.value);store.set("al.reps",String(reps()));
     if(ayahs.length&&playing()&&loadedKey!==urlFor(sel.value,ayahs[idx])){const t0=0;loadCurrent();audio.currentTime=t0;doPlay();}
     else if(ayahs.length&&!playing())loadCurrent();
+    else loadNext();
     paintPlayer();
   }
-  $("list").addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(li)go(+li.dataset.i,true);});
-  $("list").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const li=e.target.closest("li[data-i]");if(li){e.preventDefault();go(+li.dataset.i,true);}}});
+  $("list").addEventListener("click",e=>{const li=e.target.closest("li[data-i]");if(li)go(+li.dataset.i,true,1);});
+  $("list").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const li=e.target.closest("li[data-i]");if(li){e.preventDefault();go(+li.dataset.i,true,1);}}});
 
+  function repsChanged(){store.set("al.reps",String(reps()));loadNext();paintPlayer();}
   let deb=null;
   $("verses").addEventListener("input",()=>{clearTimeout(deb);deb=setTimeout(rebuild,350);});
   sel.addEventListener("change",rebuild);
-  $("repeats").addEventListener("input",()=>{store.set("al.reps",String(reps()));paintPlayer();});
-  $("repDown").addEventListener("click",()=>{$("repeats").value=Math.max(1,reps()-1);store.set("al.reps",String(reps()));paintPlayer();});
-  $("repUp").addEventListener("click",()=>{$("repeats").value=Math.min(50,reps()+1);store.set("al.reps",String(reps()));paintPlayer();});
+  $("repeats").addEventListener("input",()=>{repsChanged();});
+  $("repDown").addEventListener("click",()=>{$("repeats").value=Math.max(1,reps()-1);repsChanged();});
+  $("repUp").addEventListener("click",()=>{$("repeats").value=Math.min(50,reps()+1);repsChanged();});
 
   function applyLang(){
     const t=T();
@@ -598,7 +650,7 @@ if(typeof document!=="undefined"){
 
   applyLang();
 }
-if(typeof module!=="undefined")module.exports={parse,fromGlobal,urlFor,TOTAL};
+if(typeof module!=="undefined")module.exports={parse,fromGlobal,groupsOf,urlFor,TOTAL};
 </script>
 <script>
 /* Hadith tab: plays the hadith below with the device's own Arabic text-to-speech voice,

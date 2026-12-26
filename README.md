@@ -12,6 +12,7 @@ Two tabs:
 - Enter verses as `2:255`, ranges as `18:1-5`, or global ayah numbers like `231`.
 - Filter by subject (Aqeedah, Fiqh, Quran, Seerah) from the HGWC 1st-year muthoon, or play all. An untouched saved list moves to the new default (`OLD_DEFAULTS`).
 - Choose a reciter and how many times each ayah plays.
+- Verses that follow each other in the list, like `74:1-5`, play in order and then repeat together. With 3 repeats you hear 1 to 5 three times. A single verse repeats on its own.
 - English and Tamil interface.
 - Audio streams per ayah from [everyayah.com](https://everyayah.com).
 
