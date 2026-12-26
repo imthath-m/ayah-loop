@@ -21,3 +21,20 @@ Two tabs:
 - Needs an Arabic voice on the device (iPhone: Spoken Content → Voices → Arabic; Android: Google text-to-speech → Arabic).
 - Speech stops when the screen locks, so the page keeps the screen awake while playing.
 - Each hadith shows its grading and who gave it. Where scholars differ, both views are listed. Notes mark where the book's wording or number differs from the source. Neither is read aloud.
+
+### AI-generated voice (optional)
+
+- The phone's own voice is the default. A recorded AI voice appears in the Voice list only when its files exist in `audio/hadith/`.
+- Recordings are labelled AI-generated in the app, in English and Tamil. An AI voice can misread a word, so someone who knows the text should check a recording before anyone memorises from it.
+- Speed, repeats, pauses, next, previous and pause work. The two punctuation and tashkeel options do not apply to recordings.
+- A hadith with no recording, or one whose text has changed since it was recorded, uses the phone's voice.
+
+#### Making recordings
+
+1. Add a repository secret named `OPENAI_API_KEY` or `GEMINI_API_KEY` (Settings → Secrets and variables → Actions). Never put a key in a file here: this repository and the app are public.
+2. Open Actions → Record hadith → Run workflow. Start with `samples` (3 hadith). For `all`, name one voice.
+3. The workflow commits the MP3s and `manifest.json`, and skips files that already exist. To redo one, delete its MP3 and run it again.
+
+Each run spends API credit. It starts only by hand, and only people with write access can start it. The script is `scripts/record-hadith.mjs`; it checks each file's length and loudness, not its wording.
+
+OpenAI's speech models used here shut down on January 6, 2027. Files already made keep working.

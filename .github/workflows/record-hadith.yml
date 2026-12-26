@@ -1,0 +1,63 @@
+# Records hadith as MP3s with an AI voice and commits them. Each run spends API credit.
+# It starts only by hand, and only people with write access to this repository can start it.
+name: Record hadith
+
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: Whose voice to use
+        type: choice
+        options: [openai, gemini]
+        default: openai
+      scope:
+        description: 3 samples, or all hadith
+        type: choice
+        options: [samples, all]
+        default: samples
+      voices:
+        description: Voice names with commas. Blank tries two. Name one voice for "all".
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: record-hadith
+  cancel-in-progress: false
+
+jobs:
+  record:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # commit the MP3s
+      pages: write # ask GitHub Pages to rebuild
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
+      - name: Record
+        env:
+          PROVIDER: ${{ inputs.provider }}
+          SCOPE: ${{ inputs.scope }}
+          VOICES: ${{ inputs.voices }}
+          API_KEY: ${{ inputs.provider == 'gemini' && secrets.GEMINI_API_KEY || inputs.provider == 'openai' && secrets.OPENAI_API_KEY || '' }}
+        run: node scripts/record-hadith.mjs
+      - name: Save the recordings
+        if: always() # keep what was paid for, even if the run failed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add audio/hadith
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Add AI-generated hadith recordings"
+          gh auth setup-git
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          # A push from a workflow may not start a Pages build by itself.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || echo "::warning::Saved, but could not ask GitHub Pages to rebuild."

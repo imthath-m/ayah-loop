@@ -62,6 +62,8 @@ ol.list.hl li{grid-template-columns:2rem 1fr}
 .hl li>div{min-width:0}
 .hl .ref .g{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 7px;white-space:nowrap;display:inline-block}
 .hl .ref .g.mixed,.hl .ref .g.mursal{color:var(--warn);border-color:currentColor}
+.hl .ref .ai{color:var(--accent);border-color:currentColor}
+.checks label.off{opacity:.45;cursor:not-allowed}
 .grade,.gnote{margin:0 0 6px;font-size:13px;line-height:1.5}
 .grade b{font-weight:600}
 .grade.mixed b,.grade.mursal b{color:var(--warn)}
@@ -228,6 +230,7 @@ ol.list li.cur .idx{color:var(--accent);font-weight:600}
   <section>
     <label for="hVoice" data-i18n="voice"></label>
     <select id="hVoice"></select>
+    <p class="hint" id="hAiNote" data-i18n="aiNote" hidden></p>
   </section>
 
   <section class="row">
@@ -251,8 +254,8 @@ ol.list li.cur .idx{color:var(--accent);font-weight:600}
   </section>
 
   <section class="checks">
-    <label><input type="checkbox" id="hChunk" checked> <span data-i18n="chunk"></span></label>
-    <label><input type="checkbox" id="hStrip"> <span data-i18n="strip"></span></label>
+    <label id="hChunkL"><input type="checkbox" id="hChunk" checked> <span data-i18n="chunk"></span></label>
+    <label id="hStripL"><input type="checkbox" id="hStrip"> <span data-i18n="strip"></span></label>
   </section>
 
   <section class="tips">
@@ -294,6 +297,9 @@ const I18N={
     chunk:"Pause at punctuation", strip:"Read without tashkeel",
     onDevice:"on device", online:"online",
     noVoice:"No Arabic voice on this phone. iPhone: Settings → Accessibility → Spoken Content → Voices → Arabic. Android: Settings → Text-to-speech → Google → Install voice data → Arabic. Then reload this page.",
+    deviceVoices:"This phone's voices", aiVoices:"AI-generated recordings", aiVoice:"AI voice", aiCount:(n,N)=>n<N?` · ${n} of ${N}`:"",
+    aiNote:"This voice is AI-generated, not a person. It can misread a word. Ask someone who knows the text to check a recording before you memorise from it. The two punctuation and tashkeel options below apply only to this phone's voices.",
+    recMissing:"No recording for this hadith yet. Using this phone's voice.", recFail:"Couldn't load the recording. Using this phone's voice.",
     noSpeech:"This browser can't read text aloud. Try Safari on iPhone or Chrome on Android.",
     notInBook:"ref not in book",
     grades:{sahih:"Sahih",hasan:"Hasan",mixed:"Scholars differ",mursal:"Mursal"},verdicts:{},
@@ -330,6 +336,9 @@ const I18N={
     chunk:"நிறுத்தக் குறிகளில் சற்று நிறுத்து", strip:"தஷ்கீல் இல்லாமல் வாசி",
     onDevice:"போனில்", online:"ஆன்லைன்",
     noVoice:"இந்த போனில் அரபு குரல் இல்லை. iPhone: Settings → Accessibility → Spoken Content → Voices → Arabic. Android: Settings → Text-to-speech → Google → Install voice data → Arabic. பிறகு இந்தப் பக்கத்தை மீண்டும் ஏற்றுங்கள்.",
+    deviceVoices:"இந்த போனின் குரல்கள்", aiVoices:"AI உருவாக்கிய பதிவுகள்", aiVoice:"AI குரல்", aiCount:(n,N)=>n<N?` · ${n} / ${N}`:"",
+    aiNote:"இது AI உருவாக்கிய குரல், மனிதக் குரல் அல்ல. இது சொற்களைத் தவறாக வாசிக்கலாம். மனனம் செய்வதற்கு முன், உரையை நன்கு அறிந்த ஒருவரிடம் பதிவைச் சரிபார்க்கவும். கீழே உள்ள நிறுத்தக் குறி, தஷ்கீல் விருப்பங்கள் இந்த போனின் குரல்களுக்கு மட்டுமே பொருந்தும்.",
+    recMissing:"இந்த ஹதீஸுக்கு இன்னும் பதிவு இல்லை. போனின் குரல் பயன்படுத்தப்படுகிறது.", recFail:"பதிவை ஏற்ற முடியவில்லை. போனின் குரல் பயன்படுத்தப்படுகிறது.",
     noSpeech:"இந்த உலாவியால் உரையை வாசிக்க முடியாது. iPhone-ல் Safari அல்லது Android-ல் Chrome பயன்படுத்துங்கள்.",
     notInBook:"புத்தகத்தில் ஆதாரம் இல்லை",
     grades:{sahih:"ஸஹீஹ்",hasan:"ஹஸன்",mixed:"கருத்து வேறுபாடு",mursal:"முர்ஸல்"},
@@ -445,6 +454,7 @@ if(typeof document!=="undefined"){
 
   function updateSession(){
     if(!("mediaSession" in navigator)||!ayahs.length)return;
+    if(window.HadithTab&&window.HadithTab.ownsSession())return;
     const [s,a]=fromGlobal(ayahs[idx]);const rl=RECITERS.find(r=>r[0]===sel.value);
     try{navigator.mediaSession.metadata=new MediaMetadata({title:`${s}:${a} ${NAMES[s-1]}`,artist:rl?rl[1]:"",album:`Ayah Loop · ${idx+1}/${ayahs.length}`,
       artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});
@@ -477,7 +487,7 @@ if(typeof document!=="undefined"){
     if(rep<reps()){rep++;audio.currentTime=0;doPlay();paintPlayer();}
     else go(idx+1,true);
   });
-  audio.addEventListener("play",()=>{setStatus(null);paintPlayer();});
+  audio.addEventListener("play",()=>{if(window.HadithTab)window.HadithTab.releaseSession();bindSession();setStatus(null);paintPlayer();});
   audio.addEventListener("pause",paintPlayer);
   audio.addEventListener("timeupdate",()=>{const d=audio.duration;$("bar").style.width=d?`${Math.min(100,audio.currentTime/d*100)}%`:"0";});
   let errTimer=null;
@@ -488,10 +498,12 @@ if(typeof document!=="undefined"){
   });
   window.addEventListener("online",()=>{if(statusKey==="offline"){setStatus(null);loadedKey="";doPlay();}});
 
-  if("mediaSession" in navigator){
+  function bindSession(){
+    if(!("mediaSession" in navigator))return;
     const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f);}catch(e){}};
     h("play",doPlay);h("pause",()=>audio.pause());h("nexttrack",()=>go(idx+1,true));h("previoustrack",()=>go(idx-1,true));
   }
+  bindSession();
 
   $("play").addEventListener("click",()=>{if(playing())audio.pause();else doPlay();});
   $("next").addEventListener("click",next);
@@ -575,7 +587,9 @@ if(typeof document!=="undefined"){
 if(typeof module!=="undefined")module.exports={parse,fromGlobal,urlFor,TOTAL};
 </script>
 <script>
-/* Hadith tab: plays the hadith below with the device's own Arabic text-to-speech voice. */
+/* Hadith tab: plays the hadith below with the device's own Arabic text-to-speech voice,
+   or with AI-generated MP3s from audio/hadith when the listener picks one.
+   scripts/record-hadith.mjs reads this array, so keep one JSON object per line. */
 const HADITH=[
 {"id": "N1", "topic": "basics", "ch": 1, "chTitle": "الأربعون النووية", "ref": "Nawawi 1 · Bukhari & Muslim", "ar": "عَنْ أَمِيرِ الْمُؤْمِنِينَ أَبِي حَفْصٍ عُمَرَ بْنِ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُ قَالَ: سَمِعْتُ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يَقُولُ: «إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إلَى اللَّهِ وَرَسُولِهِ فَهِجْرَتُهُ إلَى اللَّهِ وَرَسُولِهِ، وَمَنْ كَانَتْ هِجْرَتُهُ لِدُنْيَا يُصِيبُهَا أَوْ امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إلَى مَا هَاجَرَ إلَيْهِ». رَوَاهُ إِمَامَا الْمُحَدِّثِينَ أَبُو عَبْدِ اللَّهِ مُحَمَّدُ بْنُ إِسْمَاعِيلَ بْنِ إِبْرَاهِيمَ بْنِ الْمُغِيرَةِ بْنِ بَرْدِزْبَهْ الْبُخَارِيُّ الْجُعْفِيُّ، وَأَبُو الْحُسَيْنِ مُسْلِمُ بْنُ الْحَجَّاجِ بْنِ مُسْلِمٍ الْقُشَيْرِيُّ النَّيْسَابُورِيُّ رَضِيَ اللَّهُ عَنْهُمَا فِي صَحِيحَيْهِمَا اللَّذَيْنِ هُمَا أَصَحُّ الْكُتُبِ الْمُصَنَّفَةِ.", "grade": "sahih", "by": [["Bukhari"], ["Muslim"]]},
 {"id": "N2", "topic": "basics", "ch": 2, "chTitle": "الأربعون النووية", "ref": "Nawawi 2 · Muslim", "ar": "عَنْ عُمَرَ رَضِيَ اللَّهُ عَنْهُ أَيْضًا قَالَ: «بَيْنَمَا نَحْنُ جُلُوسٌ عِنْدَ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ ذَاتَ يَوْمٍ، إذْ طَلَعَ عَلَيْنَا رَجُلٌ شَدِيدُ بَيَاضِ الثِّيَابِ، شَدِيدُ سَوَادِ الشَّعْرِ، لَا يُرَى عَلَيْهِ أَثَرُ السَّفَرِ، وَلَا يَعْرِفُهُ مِنَّا أَحَدٌ. حَتَّى جَلَسَ إلَى النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، فَأَسْنَدَ رُكْبَتَيْهِ إلَى رُكْبَتَيْهِ، وَوَضَعَ كَفَّيْهِ عَلَى فَخِذَيْهِ، وَقَالَ: يَا مُحَمَّدُ أَخْبِرْنِي عَنْ الْإِسْلَامِ. فَقَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: الْإِسْلَامُ أَنْ تَشْهَدَ أَنْ لَا إلَهَ إلَّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَتُقِيمَ الصَّلَاةَ، وَتُؤْتِيَ الزَّكَاةَ، وَتَصُومَ رَمَضَانَ، وَتَحُجَّ الْبَيْتَ إنْ اسْتَطَعْتَ إلَيْهِ سَبِيلًا. قَالَ: صَدَقْتَ. فَعَجِبْنَا لَهُ يَسْأَلُهُ وَيُصَدِّقُهُ! قَالَ: فَأَخْبِرْنِي عَنْ الْإِيمَانِ. قَالَ: أَنْ تُؤْمِنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ وَالْيَوْمِ الْآخِرِ، وَتُؤْمِنَ بِالْقَدَرِ خَيْرِهِ وَشَرِّهِ. قَالَ: صَدَقْتَ. قَالَ: فَأَخْبِرْنِي عَنْ الْإِحْسَانِ. قَالَ: أَنْ تَعْبُدَ اللَّهَ كَأَنَّكَ تَرَاهُ، فَإِنْ لَمْ تَكُنْ تَرَاهُ فَإِنَّهُ يَرَاكَ. قَالَ: فَأَخْبِرْنِي عَنْ السَّاعَةِ. قَالَ: مَا الْمَسْئُولُ عَنْهَا بِأَعْلَمَ مِنْ السَّائِلِ. قَالَ: فَأَخْبِرْنِي عَنْ أَمَارَاتِهَا؟ قَالَ: أَنْ تَلِدَ الْأَمَةُ رَبَّتَهَا، وَأَنْ تَرَى الْحُفَاةَ الْعُرَاةَ الْعَالَةَ رِعَاءَ الشَّاءِ يَتَطَاوَلُونَ فِي الْبُنْيَانِ. ثُمَّ انْطَلَقَ، فَلَبِثْتُ مَلِيًّا، ثُمَّ قَالَ: يَا عُمَرُ أَتَدْرِي مَنْ السَّائِلُ؟ قُلْتُ: اللَّهُ وَرَسُولُهُ أَعْلَمُ. قَالَ: فَإِنَّهُ جِبْرِيلُ أَتَاكُمْ يُعَلِّمُكُمْ دِينَكُمْ». رَوَاهُ مُسْلِمٌ.", "grade": "sahih", "by": [["Muslim"]]},
@@ -670,6 +684,75 @@ if(typeof document!=="undefined")(function(){
   let list=[],idx=0,rep=1,playing=false,gen=0,timer=null,keep=null,wake=null,voices=[],statusKey=null;
   const curId=store.get("hl.cur","");
 
+  // ---- AI recordings (optional) ----
+  // audio/hadith/manifest.json lists the voices. Each file carries a hash of the text it was made from,
+  // so a recording is ignored once the hadith's wording changes.
+  const REC_DIR="audio/hadith/";
+  let recVoices=[],recKey=store.get("hl.rec",""),recRate=+store.get("hl.recRate","1")||1,note=null;
+  const rec=new Audio();rec.preload="auto";
+  let recUrl="",recActive=false,held="",owns=false,primed=false,recDone=null,recWatch=null;
+  function textHash(h){let x=2166136261;for(const c of new TextEncoder().encode(JSON.stringify([h.ar,h.say||[]]))){x^=c;x=Math.imul(x,16777619)>>>0;}return x.toString(16).padStart(8,"0");}
+  const recVoice=()=>recVoices.find(v=>v.key===recKey);
+  function recFile(h){const v=recVoice(),f=v&&h&&v.files[h.id];return f&&f.hash===textHash(h)?`${REC_DIR}${v.key}/${h.id}.mp3?v=${f.hash}`:"";}
+  const canPlay=()=>!!(synth||recVoice());
+  // Silence as a WAV. Played on the same element between repeats, so playback survives a locked screen.
+  function silence(sec){
+    const n=Math.max(1,Math.round(8000*sec)),b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer);
+    const w=(o,t)=>{for(let i=0;i<4;i++)b[o+i]=t.charCodeAt(i);};
+    w(0,"RIFF");d.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+    d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,"data");d.setUint32(40,n,true);
+    return URL.createObjectURL(new Blob([b],{type:"audio/wav"}));
+  }
+  const silences={};
+  const silentUrl=s=>silences[s]||(silences[s]=silence(s));
+  // Phones only allow audio that was first started by a tap.
+  function prime(){
+    if(primed||!recVoice()||recFile(list[idx]))return;
+    primed=true;rec.src=silentUrl(0.05);recUrl="";const p=rec.play();if(p&&p.catch)p.catch(()=>{});
+  }
+  function haltRec(){recActive=false;recDone=null;clearTimeout(recWatch);if(!rec.paused)rec.pause();}
+  function claimSession(h){
+    if(!("mediaSession" in navigator))return;
+    const ms=navigator.mediaSession,on=(a,f)=>{try{ms.setActionHandler(a,f);}catch(e){}};
+    owns=true;
+    on("play",()=>{if(!playing)start();});on("pause",()=>stop());
+    on("nexttrack",()=>pickIndex(idx+1));on("previoustrack",()=>pickIndex(idx-1));
+    try{ms.metadata=new MediaMetadata({title:h.ref,artist:T().aiVoice+" · "+recVoice().name,album:`Ayah Loop · ${idx+1}/${list.length}`,
+      artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});ms.playbackState="playing";}catch(e){}
+  }
+  function playRec(h,url,g,done){
+    const fail=()=>{if(g!==gen||!recActive)return;haltRec();held="";note="recFail";paintStatus();speak(h,g,done);};
+    const resume=held===url&&recUrl===url;held="";
+    if(!resume){rec.src=url;recUrl=url;}
+    rec.playbackRate=rec.defaultPlaybackRate=recRate;
+    recActive=true;recDone={g,done,fail,gap:false};
+    clearTimeout(recWatch);recWatch=setTimeout(fail,15000);
+    note=null;paintStatus();claimSession(h);
+    const p=rec.play();
+    if(p&&p.then)p.then(()=>{if(g===gen){clearTimeout(recWatch);lockScreen(false);}},e=>{
+      if(g!==gen||!recActive||(e&&e.name==="AbortError"))return;
+      if(e&&e.name==="NotAllowedError"){stop();note="blocked";paintStatus();return;}
+      fail();});
+  }
+  function recGap(g,then){
+    recUrl="";rec.src=silentUrl(S.gap);rec.defaultPlaybackRate=rec.playbackRate=1;
+    recActive=true;recDone={g,done:then,fail:then,gap:true};
+    const p=rec.play();if(p&&p.catch)p.catch(e=>{if(g===gen&&recActive&&!(e&&e.name==="AbortError")){haltRec();timer=setTimeout(then,S.gap*1000);}});
+  }
+  rec.addEventListener("ended",()=>{const d=recDone;if(!recActive||!d||d.g!==gen)return;recActive=false;recDone=null;clearTimeout(recWatch);d.done();});
+  rec.addEventListener("error",()=>{const d=recDone;if(recActive&&d&&d.g===gen)d.fail();});
+  // A phone call or unplugged earphones pauses the audio without a tap here.
+  rec.addEventListener("pause",()=>{if(recActive&&playing&&rec.paused&&!rec.ended)stop();});
+  async function loadRecordings(){
+    try{
+      const r=await fetch(REC_DIR+"manifest.json",{cache:"no-cache"});if(!r.ok)return;
+      const m=await r.json(),ids=new Map(HADITH.map(h=>[h.id,textHash(h)]));
+      recVoices=(m.voices||[]).filter(v=>/^[a-z]+-[a-z0-9]+$/i.test(v.key)&&v.files&&Object.keys(v.files).some(id=>ids.get(id)===v.files[id].hash));
+    }catch(e){return;}
+    if(!recVoices.length)return;
+    loadVoices();paintSettings();paintList();paintButtons();
+  }
+
   const reps=()=>{let n=parseInt($("hRepeats").value,10);if(!(n>=1))n=1;if(n>50)n=50;return n;};
   $("hRepeats").value=store.get("hl.reps","3");
   $("hRate").value=S.rate;$("hChunk").checked=S.chunk;$("hStrip").checked=S.strip;
@@ -684,17 +767,34 @@ if(typeof document!=="undefined")(function(){
 
   // ---- voices ----
   function loadVoices(){
-    if(!synth){statusKey="noSpeech";paintStatus();return;}
+    if(!synth){statusKey="noSpeech";$("hVoice").textContent="";addRecOptions($("hVoice"));paintStatus();return;}
     const all=synth.getVoices(),ar=all.filter(v=>/^ar/i.test(v.lang));
     voices=ar.length?ar:all;
     const sel=$("hVoice");sel.textContent="";
     for(const v of voices){const o=document.createElement("option");o.value=v.voiceURI;
       o.textContent=`${v.name} · ${v.lang} · ${v.localService?T().onDevice:T().online}`;sel.appendChild(o);}
-    if(voices.some(v=>v.voiceURI===S.voice))sel.value=S.voice;else if(voices[0])S.voice=voices[0].voiceURI;
+    addRecOptions(sel);
+    if(voices.some(v=>v.voiceURI===S.voice)){if(!recVoice())sel.value=S.voice;}else if(voices[0])S.voice=voices[0].voiceURI;
     if(statusKey==="noVoice"||statusKey===null)statusKey=(all.length&&!ar.length)?"noVoice":null;
     paintStatus();
   }
-  function paintStatus(){const s=$("hStatus");s.textContent=statusKey?T()[statusKey]:"";s.className="status"+(statusKey?" bad":"");}
+  // Adds the recorded voices under their own heading. With none, the list stays as it was.
+  function addRecOptions(sel){
+    if(!recVoices.length)return;
+    const t=T(),dev=document.createElement("optgroup"),ai=document.createElement("optgroup");
+    dev.label=t.deviceVoices;ai.label=t.aiVoices;
+    dev.append(...sel.querySelectorAll("option"));
+    for(const v of recVoices){const o=document.createElement("option");o.value="rec:"+v.key;
+      const n=HADITH.filter(h=>v.files[h.id]&&v.files[h.id].hash===textHash(h)).length;
+      o.textContent=`${t.aiVoice}: ${v.name}${t.aiCount(n,HADITH.length)}`;ai.appendChild(o);}
+    if(dev.children.length)sel.appendChild(dev);
+    sel.appendChild(ai);
+    if(recVoice())sel.value="rec:"+recKey;else if(!dev.children.length)sel.selectedIndex=-1;
+  }
+  function paintStatus(){
+    const s=$("hStatus"),k=note||(recVoice()?null:statusKey);
+    s.textContent=k?T()[k]:"";s.className="status"+(k&&k!=="recMissing"&&k!=="blocked"?" bad":"");
+  }
 
   // ---- rendering ----
   function topicLabel(h){return `${T().topics[h.topic]} ${h.ch}`;}
@@ -712,6 +812,11 @@ if(typeof document!=="undefined")(function(){
     paintTopics();
     list=HADITH.filter(h=>S.topic==="all"||h.topic===S.topic);
     const j=keepId?list.findIndex(h=>h.id===keepId):-1;idx=j>=0?j:0;
+    paintList();
+    $("hCount").textContent=T().hCount(list.length);
+    paintCurrent();
+  }
+  function paintList(){
     const ol=$("hList");ol.textContent="";
     list.forEach((h,i)=>{
       const li=document.createElement("li");li.dataset.i=i;li.tabIndex=0;
@@ -720,11 +825,10 @@ if(typeof document!=="undefined")(function(){
       const r=document.createElement("div");r.className="ref";r.textContent=h.ref+(h.refInBook===false?" *":"");
       const tp=document.createElement("span");tp.textContent=topicLabel(h);r.appendChild(tp);
       const gr=document.createElement("span");gr.className="g "+h.grade;gr.textContent=T().grades[h.grade];r.appendChild(gr);
+      if(recFile(h)){const a=document.createElement("span");a.className="g ai";a.textContent=T().aiVoice;r.appendChild(a);}
       const s=document.createElement("div");s.className="snip";s.lang="ar";s.textContent=h.ar;
-      d.append(r,s);li.append(n,d);ol.appendChild(li);
+      d.append(r,s);li.append(n,d);li.classList.toggle("cur",i===idx);ol.appendChild(li);
     });
-    $("hCount").textContent=T().hCount(list.length);
-    paintCurrent();
   }
   // Grade and note are shown only. speechText() never sees them, so they are not read aloud.
   function paintGrade(h){
@@ -756,11 +860,14 @@ if(typeof document!=="undefined")(function(){
     $("hPlayIcon").innerHTML=playing?PAUSE:PLAY;
     $("hPlay").setAttribute("aria-label",playing?t.pause:t.play);
     $("hPrev").setAttribute("aria-label",t.hPrev);$("hNext").setAttribute("aria-label",t.hNext);
-    $("hPlay").disabled=$("hPrev").disabled=$("hNext").disabled=!list.length||!synth;
+    $("hPlay").disabled=$("hPrev").disabled=$("hNext").disabled=!list.length||!canPlay();
   }
   function paintSettings(){
     const t=T();
-    $("hRateVal").textContent=(+S.rate).toFixed(2)+"×";
+    const ai=!!recVoice(),rate=ai?recRate:S.rate;
+    $("hRate").value=rate;$("hRateVal").textContent=(+rate).toFixed(2)+"×";
+    $("hAiNote").hidden=!ai;
+    for(const k of ["hChunk","hStrip"]){$(k).disabled=ai;$(k+"L").classList.toggle("off",ai);}
     const g=$("hGap");g.textContent="";
     for(const s of GAPS){const o=document.createElement("option");o.value=s;o.textContent=s?t.sec(s):t.gapNone;g.appendChild(o);}
     g.value=String(GAPS.includes(S.gap)?S.gap:1);
@@ -774,7 +881,7 @@ if(typeof document!=="undefined")(function(){
       if(!on&&wake){await wake.release();wake=null;}
     }catch(e){}
   }
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&playing)lockScreen(true);});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&playing&&!recActive)lockScreen(true);});
 
   function speakParts(parts,g,done){
     let i=0;
@@ -800,39 +907,64 @@ if(typeof document!=="undefined")(function(){
   function playCurrent(){
     const h=list[idx];if(!h||!playing)return;
     const g=++gen;paintCurrent();
-    const parts=S.chunk?segments(h.ar).map((s,i)=>({text:speechText(h,s),seg:i})):[{text:speechText(h,h.ar),seg:"all"}];
-    speakParts(parts,g,()=>{
+    const url=recFile(h);
+    const after=()=>{if(g!==gen)return;if(rep<reps()){rep++;playCurrent();}else go(idx+1);};
+    if(url){playRec(h,url,g,()=>{S.gap>0?recGap(g,after):after();});return;}
+    note=recVoice()?"recMissing":null;paintStatus();
+    speak(h,g,()=>{
       markSeg(null);
-      timer=setTimeout(()=>{
-        if(g!==gen)return;
-        if(rep<reps()){rep++;playCurrent();}
-        else go(idx+1);
-      },S.gap*1000);
+      timer=setTimeout(after,S.gap*1000);
     });
+  }
+  function speak(h,g,done){
+    if(!synth){stop();note="noSpeech";paintStatus();return;}
+    lockScreen(true);
+    const parts=S.chunk?segments(h.ar).map((s,i)=>({text:speechText(h,s),seg:i})):[{text:speechText(h,h.ar),seg:"all"}];
+    speakParts(parts,g,done);
   }
   function go(i){
     if(!list.length)return;
-    gen++;clearTimeout(timer);if(synth)synth.cancel();
+    gen++;clearTimeout(timer);if(synth)synth.cancel();haltRec();held="";
     idx=((i%list.length)+list.length)%list.length;rep=1;paintCurrent();
     const li=document.querySelector(`#hList li[data-i="${idx}"]`);if(li)li.scrollIntoView({block:"nearest"});
-    if(playing)setTimeout(playCurrent,60);
+    // A recording starts at once: a locked phone may not run the timer.
+    if(playing){if(recFile(list[idx]))playCurrent();else setTimeout(playCurrent,60);}
   }
   function start(){
-    if(!synth||!list.length)return;
+    if(!canPlay()||!list.length)return;
     if(window.AyahTab)window.AyahTab.pause();
-    playing=true;lockScreen(true);playCurrent();
+    prime();
+    playing=true;if(!recFile(list[idx]))lockScreen(true);playCurrent();
   }
-  function stop(){playing=false;gen++;clearTimeout(timer);if(synth)synth.cancel();lockScreen(false);markSeg(null);paintButtons();}
+  function stop(){
+    // A paused recording picks up where it stopped. The phone's voice starts the hadith again.
+    held=recActive&&recDone&&!recDone.gap?recUrl:"";
+    playing=false;gen++;clearTimeout(timer);if(synth)synth.cancel();haltRec();lockScreen(false);markSeg(null);note=null;paintStatus();paintButtons();
+    if(owns)try{navigator.mediaSession.playbackState="paused";}catch(e){}
+  }
 
   $("hPlay").addEventListener("click",()=>{playing?stop():start();});
   $("hNext").addEventListener("click",()=>go(idx+1));
   $("hPrev").addEventListener("click",()=>go(idx-1));
-  const pick=li=>{if(!li)return;playing=true;if(window.AyahTab)window.AyahTab.pause();lockScreen(true);go(+li.dataset.i);};
+  const pickIndex=i=>{if(!canPlay())return;playing=true;if(window.AyahTab)window.AyahTab.pause();prime();go(i);};
+  const pick=li=>{if(!li)return;pickIndex(+li.dataset.i);};
   $("hList").addEventListener("click",e=>pick(e.target.closest("li[data-i]")));
   $("hList").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const li=e.target.closest("li[data-i]");if(li){e.preventDefault();pick(li);}}});
 
-  $("hVoice").addEventListener("change",e=>{S.voice=e.target.value;store.set("hl.voice",S.voice);});
-  $("hRate").addEventListener("input",e=>{S.rate=+e.target.value;store.set("hl.rate",S.rate);paintSettings();});
+  $("hVoice").addEventListener("change",e=>{
+    const v=e.target.value,was=recKey,on=playing;
+    if(v.startsWith("rec:"))recKey=v.slice(4);else{recKey="";S.voice=v;store.set("hl.voice",S.voice);}
+    store.set("hl.rec",recKey);
+    if(was===recKey)return;
+    if(on||held)stop();
+    held="";note=null;paintSettings();paintList();paintButtons();paintStatus();
+    if(on)start();
+  });
+  $("hRate").addEventListener("input",e=>{
+    if(recVoice()){recRate=+e.target.value;store.set("hl.recRate",recRate);if(recUrl)rec.playbackRate=recRate;}
+    else{S.rate=+e.target.value;store.set("hl.rate",S.rate);}
+    paintSettings();
+  });
   $("hGap").addEventListener("change",e=>{S.gap=+e.target.value;store.set("hl.gap",S.gap);});
   $("hChunk").addEventListener("change",e=>{S.chunk=e.target.checked;store.set("hl.chunk",S.chunk?"1":"0");});
   $("hStrip").addEventListener("change",e=>{S.strip=e.target.checked;store.set("hl.strip",S.strip?"1":"0");});
@@ -842,12 +974,13 @@ if(typeof document!=="undefined")(function(){
   $("hRepUp").addEventListener("click",()=>setReps(Math.min(50,reps()+1)));
 
   window.HadithTab={
-    stop,
+    stop,ownsSession:()=>owns,releaseSession(){owns=false;},
     setLang(l){lang=l;const id=list[idx]&&list[idx].id;paintSettings();loadVoices();buildList(id);paintStatus();}
   };
   paintSettings();buildList(curId);
   if(synth){loadVoices();synth.addEventListener?synth.addEventListener("voiceschanged",loadVoices):(synth.onvoiceschanged=loadVoices);setTimeout(loadVoices,800);}
   else{statusKey="noSpeech";paintStatus();paintButtons();}
+  loadRecordings();
 })();
 </script>
 </body>
